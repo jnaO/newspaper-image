@@ -397,6 +397,15 @@ describe('NewspaperImage static print', () => {
     expect(lastDraw()?.[2].time).toBe(totalMs(next))
   })
 
+  it('redraws on context restore', () => {
+    imageState = { complete: true, naturalWidth: 640 }
+    render(<NewspaperImage src="/a.jpg" alt="A" />)
+    resize(300, 200)
+    act(() => fake.options.onRestore?.())
+    expect(draws()).toHaveLength(2)
+    expect(lastDraw()?.[2].press).toBe(1)
+  })
+
   it('passes its ref to the img', () => {
     const ref = { current: null as HTMLImageElement | null }
     render(
