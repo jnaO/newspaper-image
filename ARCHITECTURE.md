@@ -8,13 +8,16 @@ pnpm-workspace.yaml       packages/*, apps/*; allowBuilds
 biome.json                THE lint/format config for the whole repo; the `next` rule domain applies only under apps/site/**
 .github/workflows/ci.yml  on every pull_request (no branch filter) and push to main: install --frozen-lockfile, lint, test, build
 packages/newspaper-image/
-  package.json            exports "." → dist/index (React entry), "./core" → dist/core/index (framework-free); react is an optional peer
-  tsconfig.json           tsc src → dist with declarations; *.test.ts excluded
-  vitest.config.ts        Node environment, src/**/*.test.ts
-  src/index.ts            React entry, starts with 'use client'; placeholder
+  package.json            exports "." → dist/index (React entry), "./core" → dist/core/index (framework-free); react is an optional peer; devDependencies react, react-dom (19.3.1), @types/react, @types/react-dom (19.3.0), jsdom
+  tsconfig.json           tsc src → dist with declarations (jsx react-jsx); *.test.ts and *.test.tsx excluded
+  vitest.config.ts        Node environment by default, src/**/*.test.{ts,tsx}; a DOM test opts in with a `// @vitest-environment jsdom` docblock
+  src/index.ts            React entry, starts with 'use client': NewspaperImage, and the types NewspaperImageProps, PrintSettings, SettingsInput
+  src/NewspaperImage.tsx  NewspaperImage(props): a root <span> (position relative, inline-block; className and style) holding the <img> (block, 100% × 100%, object-fit/object-position from fit/position; alt, ref and every image attribute) and over it an aria-hidden <canvas> (absolute, inset 0, 100% × 100%, pointer-events none). The render reads no window or document
+  src/props.ts            splitSettings(props) → [the PrintSettings keys with a defined value, every other prop]; placementStyle(fit, position) → { objectFit, objectPosition } (position as percentages); settingsKey(settings): equal for equal values
+  src/*.test.ts(x)        NewspaperImage.server.test.tsx: renderToString in Node; props.test.ts
   src/core/
     index.ts              THE core barrel: everything public is exported here; imports nothing from React
-    settings.ts           PrintSettings (prototype key names), DEFAULT_SETTINGS (frozen, = jnaose PRINT at 5e8a66b plus the keys it lacks as the prototype preset "Your pick (CMYK)" sets them), resolveSettings(...parts) (skips undefined parts and values), hexToRgb; settingUniforms(settings): THE settings → fragment-shader uniform table ([name, value] pairs; ink/paper as 0–1 RGB; soft left out, it feeds lodBias at draw time). Adding a setting means adding its row here; settings.test.ts fails on a setting without a uniform or a uniform the shader does not declare
+    settings.ts           PrintSettings (prototype key names), SettingsInput (Partial<PrintSettings> with mode/settle/fadeStyle as number: the type of a JSON module import of a settings object), DEFAULT_SETTINGS (frozen, = jnaose PRINT at 5e8a66b plus the keys it lacks as the prototype preset "Your pick (CMYK)" sets them), resolveSettings(...parts: SettingsInput[]) (skips undefined parts and values), hexToRgb; settingUniforms(settings): THE settings → fragment-shader uniform table ([name, value] pairs; ink/paper as 0–1 RGB; soft left out, it feeds lodBias at draw time). Adding a setting means adding its row here; settings.test.ts fails on a setting without a uniform or a uniform the shader does not declare
     clock.ts              clamp01, totalMs(settings) = sweepMs * 1.5 + mergeMs with settle, else sweepMs + printMs (prototype total()), revealTime(from, forward, elapsed, total, backSpeed = 1), mirror(time, total)
     geometry.ts           lodBias(texelsPerCssPx, soft), Fit ('cover' | 'fill'), Placement { fit?, position?: [x, y] 0–1 }, placeRect (default cover, centred), sourceSize(TexImageSource) (duck-typed, runs in Node)
     loadImage.ts          loadImage(src, crossOrigin?): crossOrigin is set before src
@@ -38,7 +41,7 @@ apps/site/                Next.js check page (package name `site`, private); imp
 
 ## Entries
 
-- `newspaper-image` is the React entry and begins with `'use client'`. It may re-export types only: a server component that imports a value from a `'use client'` module gets a client reference instead of the value.
+- `newspaper-image` is the React entry and begins with `'use client'`. It exports the component and types only; core values stay in `/core`. A server component that imports a value from a `'use client'` module gets a client reference instead of the value.
 - `newspaper-image/core` carries every value (settings, helpers, `createPrinter`, `createSharedPrinter`) and imports without React installed.
 - The jnao.se Backdrop reproduces as `setFrom(bg, { fit: 'cover', position: [0, 0.5] })` and `setTo(paintArtCanvas, { fit: 'fill' })` with `origin [0, 0]`.
 - `apps/site` resolves the package through its `dist`, so the package is built before the app (`apps/site`'s `build` and the root `dev` both do this).
