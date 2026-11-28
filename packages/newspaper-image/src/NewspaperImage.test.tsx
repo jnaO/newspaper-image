@@ -11,6 +11,7 @@ import {
 } from 'vitest'
 
 import { totalMs } from './core/clock.js'
+import { loadImage } from './core/loadImage.js'
 import type {
   Printer,
   PrintState,
@@ -27,6 +28,30 @@ import { NewspaperImage } from './NewspaperImage.js'
 vi.mock('./core/sharedPrinter.js', () => ({
   createSharedPrinter: vi.fn()
 }))
+vi.mock('./core/loadImage.js', () => ({
+  loadImage: vi.fn()
+}))
+
+// Each loadImage call, settled by the test.
+const loads: {
+  src: string
+  crossOrigin?: string
+  resolve: (img: HTMLImageElement) => void
+  reject: (error: unknown) => void
+}[] = []
+const load = vi.mocked(loadImage)
+const settle = async (
+  index: number,
+  outcome: HTMLImageElement | 'fail'
+) => {
+  await act(async () => {
+    const entry = loads[index]
+    if (outcome === 'fail')
+      entry?.reject(new Event('error'))
+    else entry?.resolve(outcome)
+  })
+}
+const picture = () => document.createElement('img')
 
 ;(
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -153,6 +178,14 @@ beforeEach(() => {
     return fake.printer
   })
   observers.length = 0
+  loads.length = 0
+  load.mockReset()
+  load.mockImplementation(
+    (src, crossOrigin) =>
+      new Promise((resolve, reject) => {
+        loads.push({ src, crossOrigin, resolve, reject })
+      })
+  )
   vi.stubGlobal('ResizeObserver', FakeResizeObserver)
   vi.stubGlobal('devicePixelRatio', 1)
   imageState = { complete: false, naturalWidth: 0 }
@@ -492,5 +525,257 @@ describe('NewspaperImage unmount', () => {
     element.dispatchEvent(new Event('load'))
     expect(fake.calls.length).toBe(before)
     root = createRoot(container)
+  })
+})
+
+describe('NewspaperImage reveal and fade', () => {
+  const printed = (ui: ReactNode) => {
+    imageState = { complete: true, naturalWidth: 640 }
+    render(ui)
+    resize(300, 200)
+  }
+
+  it('draws reveal 0.5 at half of totalMs', () => {
+    printed(
+      <NewspaperImage src="/a.jpg" alt="A" reveal={0.5} />
+    )
+    expect(lastDraw()?.[2]).toEqual({
+      time: totalMs(DEFAULT_SETTINGS) / 2,
+      fade: 0,
+      press: 1
+    })
+  })
+
+  it('follows a sweepMs override', () => {
+    printed(
+      <NewspaperImage
+        src="/a.jpg"
+        alt="A"
+        reveal={0.5}
+        sweepMs={1000}
+      />
+    )
+    expect(lastDraw()?.[2].time).toBe(
+      totalMs({ ...DEFAULT_SETTINGS, sweepMs: 1000 }) / 2
+    )
+  })
+
+  it('draws fade as given', () => {
+    printed(
+      <NewspaperImage src="/a.jpg" alt="A" fade={0.25} />
+    )
+    expect(lastDraw()?.[2].fade).toBe(0.25)
+  })
+
+  it('clamps reveal and fade to 0–1', () => {
+    printed(
+      <NewspaperImage
+        src="/a.jpg"
+        alt="A"
+        reveal={2}
+        fade={-1}
+      />
+    )
+    expect(lastDraw()?.[2]).toMatchObject({
+      time: totalMs(DEFAULT_SETTINGS),
+      fade: 0
+    })
+    render(
+      <NewspaperImage
+        src="/a.jpg"
+        alt="A"
+        reveal={-1}
+        fade={3}
+      />
+    )
+    expect(lastDraw()?.[2]).toMatchObject({
+      time: 0,
+      fade: 1
+    })
+  })
+
+  it('redraws when reveal or fade changes', () => {
+    printed(
+      <NewspaperImage src="/a.jpg" alt="A" reveal={0} />
+    )
+    render(
+      <NewspaperImage src="/a.jpg" alt="A" reveal={0.25} />
+    )
+    expect(lastDraw()?.[2].time).toBe(
+      totalMs(DEFAULT_SETTINGS) / 4
+    )
+    render(
+      <NewspaperImage
+        src="/a.jpg"
+        alt="A"
+        reveal={0.25}
+        fade={0.5}
+      />
+    )
+    expect(lastDraw()?.[2].fade).toBe(0.5)
+    expect(draws()).toHaveLength(3)
+  })
+})
+
+describe('NewspaperImage fromSrc', () => {
+  const mount = (fromSrc: string | undefined) => {
+    imageState = { complete: true, naturalWidth: 640 }
+    render(
+      <NewspaperImage
+        src="/a.jpg"
+        alt="A"
+        fromSrc={fromSrc}
+        crossOrigin="anonymous"
+      />
+    )
+    resize(300, 200)
+  }
+  const froms = () => fake.of('setFrom').map((c) => c[1])
+
+  it('loads fromSrc with crossOrigin and draws nothing until it settles', async () => {
+    mount('/from.jpg')
+    expect(
+      loads.map(({ src, crossOrigin }) => [
+        src,
+        crossOrigin
+      ])
+    ).toEqual([['/from.jpg', 'anonymous']])
+    expect(fake.of('setTo').map((c) => c[1])).toEqual([
+      img()
+    ])
+    expect(froms()).toEqual([])
+    expect(draws()).toHaveLength(0)
+    const from = picture()
+    await settle(0, from)
+    expect(froms()).toEqual([from])
+    expect(draws()).toHaveLength(1)
+  })
+
+  it('falls back to the img with one warning when fromSrc fails to load', async () => {
+    mount('/from.jpg')
+    await settle(0, 'fail')
+    expect(froms()).toEqual([img()])
+    expect(draws()).toHaveLength(1)
+    expect(warn).toHaveBeenCalledOnce()
+    expect(String(warn.mock.calls[0]?.[0])).toContain(
+      '/from.jpg'
+    )
+    expect(canvas()).not.toBeNull()
+  })
+
+  it('falls back to the img with one warning when the fromSrc upload throws', async () => {
+    mount('/from.jpg')
+    const from = picture()
+    fake.throwOn.setFrom = (source) => source === from
+    await settle(0, from)
+    expect(froms()).toEqual([img()])
+    expect(draws()).toHaveLength(1)
+    expect(warn).toHaveBeenCalledOnce()
+    expect(canvas()).not.toBeNull()
+  })
+
+  it('prints from the img when the img loads after fromSrc', async () => {
+    render(
+      <NewspaperImage
+        src="/a.jpg"
+        alt="A"
+        fromSrc="/from.jpg"
+      />
+    )
+    resize(300, 200)
+    const from = picture()
+    await settle(0, from)
+    expect(froms()).toEqual([])
+    imageState = { complete: true, naturalWidth: 640 }
+    fire('load')
+    expect(fake.calls.map((c) => c[0])).toEqual([
+      'setTo',
+      'setFrom',
+      'draw'
+    ])
+    expect(froms()).toEqual([from])
+  })
+
+  it('reloads on a fromSrc change and ignores a stale load', async () => {
+    mount('/one.jpg')
+    const one = picture()
+    await settle(0, one)
+    render(
+      <NewspaperImage
+        src="/a.jpg"
+        alt="A"
+        fromSrc="/two.jpg"
+      />
+    )
+    render(
+      <NewspaperImage
+        src="/a.jpg"
+        alt="A"
+        fromSrc="/three.jpg"
+      />
+    )
+    expect(loads.map((l) => l.src)).toEqual([
+      '/one.jpg',
+      '/two.jpg',
+      '/three.jpg'
+    ])
+    const three = picture()
+    await settle(2, three)
+    await settle(1, picture())
+    expect(froms()).toEqual([one, three])
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('ignores a stale failure', async () => {
+    mount('/one.jpg')
+    render(
+      <NewspaperImage
+        src="/a.jpg"
+        alt="A"
+        fromSrc="/two.jpg"
+      />
+    )
+    const two = picture()
+    await settle(1, two)
+    await settle(0, 'fail')
+    expect(froms()).toEqual([two])
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('goes back to the img when fromSrc is removed', async () => {
+    mount('/one.jpg')
+    await settle(0, picture())
+    render(<NewspaperImage src="/a.jpg" alt="A" />)
+    expect(froms().at(-1)).toBe(img())
+    expect(draws()).toHaveLength(2)
+  })
+
+  it('ignores a load that finishes after unmount', async () => {
+    mount('/one.jpg')
+    expect(loads).toHaveLength(1)
+    act(() => root.unmount())
+    const before = fake.calls.length
+    await settle(0, picture())
+    expect(fake.calls.length).toBe(before)
+    root = createRoot(container)
+  })
+
+  it('keeps the loaded fromSrc on a later img load and a fit change', async () => {
+    mount('/one.jpg')
+    const one = picture()
+    await settle(0, one)
+    fire('load')
+    expect(froms()).toEqual([one])
+    render(
+      <NewspaperImage
+        src="/a.jpg"
+        alt="A"
+        fromSrc="/one.jpg"
+        crossOrigin="anonymous"
+        fit="fill"
+      />
+    )
+    expect(froms()).toEqual([one, one])
+    expect(loads).toHaveLength(1)
   })
 })

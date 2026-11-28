@@ -9,8 +9,9 @@ import {
   useState
 } from 'react'
 
-import { totalMs } from './core/clock.js'
+import { clamp01, totalMs } from './core/clock.js'
 import type { Fit, Placement } from './core/geometry.js'
+import { loadImage } from './core/loadImage.js'
 import type { PrintView } from './core/printer.js'
 import {
   type PrintSettings,
@@ -80,6 +81,8 @@ const CANVAS: CSSProperties = {
 interface Print {
   settings(settings: PrintSettings): void
   place(): void
+  from(): void
+  draw(): void
 }
 
 const warnUnprintable = (src: string) =>
@@ -94,12 +97,12 @@ export function NewspaperImage(props: NewspaperImageProps) {
   const {
     src,
     alt,
-    fromSrc: _fromSrc,
+    fromSrc,
     settings: settingsProp,
     fit = 'cover',
     position = [0.5, 0.5],
-    reveal: _reveal,
-    fade: _fade,
+    reveal = 1,
+    fade = 0,
     printIn: _printIn,
     printInMs: _printInMs,
     respectReducedMotion: _respectReducedMotion,
@@ -118,8 +121,20 @@ export function NewspaperImage(props: NewspaperImageProps) {
   const [printable, setPrintable] = useState(true)
   const imgRef = useRef<HTMLImageElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const latest = useRef({ src, settings, fit, x, y })
-  latest.current = { src, settings, fit, x, y }
+  const { crossOrigin } = image
+  const now = {
+    src,
+    fromSrc,
+    crossOrigin,
+    settings,
+    fit,
+    x,
+    y,
+    reveal,
+    fade
+  }
+  const latest = useRef(now)
+  latest.current = now
   const print = useRef<Print | null>(null)
 
   const setImg = useCallback(
@@ -138,12 +153,19 @@ export function NewspaperImage(props: NewspaperImageProps) {
     let view: PrintView | null = null
     let attached = false
     let stopped = false
+    // The loaded fromSrc image; null without fromSrc or after it
+    // failed.
+    let from: HTMLImageElement | null = null
+    let fromKey: string | null = null
+    let fromPending = false
+    let fromSet = false
 
     const draw = () => {
-      if (!view || !attached) return
+      if (!view || !fromSet) return
+      const { settings, reveal, fade } = latest.current
       printer?.draw(view, {
-        time: totalMs(latest.current.settings),
-        fade: 0,
+        time: clamp01(reveal) * totalMs(settings),
+        fade: clamp01(fade),
         press: 1
       })
     }
@@ -187,11 +209,62 @@ export function NewspaperImage(props: NewspaperImageProps) {
         return false
       }
     }
+    const warnFrom = () =>
+      console.warn(
+        `newspaper-image: ${latest.current.fromSrc} could not be printed, so the print starts from ${latest.current.src}. An image from another origin needs the crossOrigin attribute and a CORS header from its server.`
+      )
+    // Sets "from" to the loaded fromSrc image, else the img.
+    const setFrom = () => {
+      if (!attached || fromPending) return
+      if (from) {
+        try {
+          printer.setFrom(from, placement())
+          fromSet = true
+          return
+        } catch {
+          warnFrom()
+          from = null
+        }
+      }
+      printer.setFrom(img, placement())
+      fromSet = true
+    }
+    const loadFrom = () => {
+      const { fromSrc, crossOrigin } = latest.current
+      const key = fromSrc
+        ? `${crossOrigin}|${fromSrc}`
+        : null
+      if (key === fromKey) return
+      fromKey = key
+      from = null
+      fromPending = Boolean(fromSrc)
+      if (fromSrc) {
+        loadImage(fromSrc, crossOrigin).then(
+          (loaded) => {
+            if (stopped || key !== fromKey) return
+            from = loaded
+            fromPending = false
+            setFrom()
+            draw()
+          },
+          () => {
+            if (stopped || key !== fromKey) return
+            warnFrom()
+            fromPending = false
+            setFrom()
+            draw()
+          }
+        )
+      } else {
+        setFrom()
+        draw()
+      }
+    }
     const onLoad = () => {
       if (!setTo()) return
       if (!attached) {
         attached = true
-        printer.setFrom(img, placement())
+        setFrom()
       }
       draw()
     }
@@ -226,10 +299,13 @@ export function NewspaperImage(props: NewspaperImageProps) {
         if (!attached || placed === [fit, x, y].join())
           return
         if (!setTo()) return
-        printer.setFrom(img, placement())
+        setFrom()
         draw()
-      }
+      },
+      from: loadFrom,
+      draw
     }
+    loadFrom()
     if (img.complete) {
       if (img.naturalWidth > 0) onLoad()
       else fail()
@@ -245,6 +321,16 @@ export function NewspaperImage(props: NewspaperImageProps) {
   useEffect(() => {
     print.current?.place()
   }, [fit, x, y])
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fromSrc and crossOrigin are read through `latest`
+  useEffect(() => {
+    print.current?.from()
+  }, [fromSrc, crossOrigin])
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reveal and fade are read through `latest`
+  useEffect(() => {
+    print.current?.draw()
+  }, [reveal, fade])
 
   return (
     <span
