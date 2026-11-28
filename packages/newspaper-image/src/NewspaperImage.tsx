@@ -202,10 +202,9 @@ export function NewspaperImage(props: NewspaperImageProps) {
     // The first print: at press 0 followed by the print-in, or at
     // press 1.
     const firstPrint = (at: PrintView) => {
-      const { printIn, printInMs, respectReducedMotion } =
+      const { printInMs, respectReducedMotion } =
         latest.current
       const animate =
-        printIn &&
         coverOn &&
         !coverFinished(canvas) &&
         !(respectReducedMotion && prefersReducedMotion())

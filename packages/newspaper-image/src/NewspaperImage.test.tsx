@@ -888,6 +888,28 @@ describe('NewspaperImage print-in', () => {
     )
   })
 
+  it('ends at press 1 when a frame comes late', () => {
+    printIn()
+    resize(300, 200)
+    tick(1300)
+    tick(2000)
+    expect(presses()).toEqual([0, 0.5, 1])
+    expect(frames.size).toBe(0)
+  })
+
+  it('keeps the cover and the print-in when the first draw fails', () => {
+    printIn()
+    fake.lost = true
+    resize(300, 200)
+    expect(covered()).toBe(true)
+    expect(frames.size).toBe(0)
+    fake.lost = false
+    resize(300, 200)
+    expect(presses()).toEqual([0, 0])
+    expect(covered()).toBe(false)
+    expect(frames.size).toBe(1)
+  })
+
   it('follows printInMs', () => {
     printIn({ printInMs: 1000 })
     resize(300, 200)
