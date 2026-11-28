@@ -102,4 +102,48 @@ describe('NewspaperImage server render', () => {
     expect(root).toContain('position:relative')
     expect(img).not.toContain('class=')
   })
+
+  it('with printIn: one hoisted keyframes style and a paper cover', () => {
+    const html = renderToString(
+      <>
+        <NewspaperImage src="/a.jpg" alt="" printIn />
+        <NewspaperImage
+          src="/b.jpg"
+          alt=""
+          printIn
+          paper="#ffffff"
+        />
+      </>
+    )
+    const styles = html.match(/<style[^>]*>[^<]*<\/style>/g)
+    expect(styles).toHaveLength(1)
+    expect(styles?.[0]).toContain(
+      'data-href="newspaper-image"'
+    )
+    expect(styles?.[0]).toContain(
+      '@keyframes newspaper-image-cover'
+    )
+    const canvases = html.match(/<canvas [^>]*>/g) ?? []
+    expect(canvases).toHaveLength(2)
+    expect(canvases[0]).toContain(
+      'background-color:#efeadf'
+    )
+    expect(canvases[1]).toContain(
+      'background-color:#ffffff'
+    )
+    for (const canvas of canvases)
+      expect(canvas).toContain(
+        'animation:newspaper-image-cover 0s 4000ms forwards'
+      )
+  })
+
+  it('without printIn: no style and no cover', () => {
+    const html = renderToString(
+      <NewspaperImage src="/a.jpg" alt="" />
+    )
+    expect(html).not.toContain('<style')
+    const { canvas } = parse(html)
+    expect(canvas).not.toContain('background-color')
+    expect(canvas).not.toContain('animation')
+  })
 })

@@ -85,6 +85,24 @@ interface Print {
   draw(): void
 }
 
+const COVER = 'newspaper-image-cover'
+const COVER_MS = 4000
+const KEYFRAMES = `@keyframes ${COVER}{to{background-color:transparent}}`
+
+// True once the cover's CSS timeout has cleared it.
+const coverFinished = (canvas: HTMLCanvasElement) =>
+  canvas
+    .getAnimations?.()
+    .some(
+      (a) =>
+        (a as CSSAnimation).animationName === COVER &&
+        a.playState === 'finished'
+    ) ?? false
+
+const prefersReducedMotion = () =>
+  window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    .matches ?? false
+
 const warnUnprintable = (src: string) =>
   console.warn(
     `newspaper-image: ${src} could not be printed, so the plain image shows. An image from another origin needs the crossOrigin attribute and a CORS header from its server.`
@@ -103,9 +121,9 @@ export function NewspaperImage(props: NewspaperImageProps) {
     position = [0.5, 0.5],
     reveal = 1,
     fade = 0,
-    printIn: _printIn,
-    printInMs: _printInMs,
-    respectReducedMotion: _respectReducedMotion,
+    printIn = false,
+    printInMs = 600,
+    respectReducedMotion = false,
     className,
     style,
     ref,
@@ -119,6 +137,7 @@ export function NewspaperImage(props: NewspaperImageProps) {
   const [x, y] = position
 
   const [printable, setPrintable] = useState(true)
+  const [covered, setCovered] = useState(printIn)
   const imgRef = useRef<HTMLImageElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const { crossOrigin } = image
@@ -131,7 +150,10 @@ export function NewspaperImage(props: NewspaperImageProps) {
     x,
     y,
     reveal,
-    fade
+    fade,
+    printIn,
+    printInMs,
+    respectReducedMotion
   }
   const latest = useRef(now)
   latest.current = now
@@ -159,18 +181,57 @@ export function NewspaperImage(props: NewspaperImageProps) {
     let fromKey: string | null = null
     let fromPending = false
     let fromSet = false
+    let printed = false
+    let coverOn = latest.current.printIn
+    let press = 1
+    let frame = 0
 
-    const draw = () => {
-      if (!view || !fromSet) return
+    const uncover = () => {
+      if (!coverOn) return
+      coverOn = false
+      setCovered(false)
+    }
+    const drawAt = (at: PrintView) => {
       const { settings, reveal, fade } = latest.current
-      printer?.draw(view, {
+      return printer?.draw(at, {
         time: clamp01(reveal) * totalMs(settings),
         fade: clamp01(fade),
-        press: 1
+        press
       })
+    }
+    // The first print: at press 0 followed by the print-in, or at
+    // press 1.
+    const firstPrint = (at: PrintView) => {
+      const { printIn, printInMs, respectReducedMotion } =
+        latest.current
+      const animate =
+        printIn &&
+        coverOn &&
+        !coverFinished(canvas) &&
+        !(respectReducedMotion && prefersReducedMotion())
+      press = animate ? 0 : 1
+      if (!drawAt(at)) return
+      printed = true
+      uncover()
+      if (!animate) return
+      const start = performance.now()
+      const step = () => {
+        press = clamp01(
+          (performance.now() - start) / printInMs
+        )
+        if (view) drawAt(view)
+        if (press < 1) frame = requestAnimationFrame(step)
+      }
+      frame = requestAnimationFrame(step)
+    }
+    const draw = () => {
+      if (!view || !fromSet) return
+      if (printed) drawAt(view)
+      else firstPrint(view)
     }
     const printer = createSharedPrinter(canvas, {
       settings: latest.current.settings,
+      onLost: uncover,
       onRestore: () => draw()
     })
     if (!printer) {
@@ -188,6 +249,7 @@ export function NewspaperImage(props: NewspaperImageProps) {
     const stop = () => {
       if (stopped) return
       stopped = true
+      cancelAnimationFrame(frame)
       observer.disconnect()
       img.removeEventListener('load', onLoad)
       img.removeEventListener('error', fail)
@@ -344,11 +406,27 @@ export function NewspaperImage(props: NewspaperImageProps) {
         alt={alt}
         style={{ ...IMG, ...placementStyle(fit, [x, y]) }}
       />
+      {printIn && (
+        <style
+          href="newspaper-image"
+          precedence="newspaper-image"
+        >
+          {KEYFRAMES}
+        </style>
+      )}
       {printable && (
         <canvas
           ref={canvasRef}
           aria-hidden
-          style={CANVAS}
+          style={
+            covered
+              ? {
+                  ...CANVAS,
+                  backgroundColor: settings.paper,
+                  animation: `${COVER} 0s ${COVER_MS}ms forwards`
+                }
+              : CANVAS
+          }
         />
       )}
     </span>

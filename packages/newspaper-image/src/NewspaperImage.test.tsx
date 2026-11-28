@@ -779,3 +779,198 @@ describe('NewspaperImage fromSrc', () => {
     expect(loads).toHaveLength(1)
   })
 })
+
+describe('NewspaperImage print-in', () => {
+  let frames: Map<number, FrameRequestCallback>
+  let nextFrame: number
+  let clock: number
+  let reduce: boolean
+  let finished: boolean
+  const tick = (to: number) =>
+    act(() => {
+      clock = to
+      const due = [...frames.values()]
+      frames.clear()
+      for (const callback of due) callback(clock)
+    })
+  const presses = () => draws().map((c) => c[2].press)
+  const covered = () => {
+    const c = canvas() as HTMLCanvasElement
+    return Boolean(
+      c.style.backgroundColor || c.style.animation
+    )
+  }
+  const printIn = (
+    props: {
+      respectReducedMotion?: boolean
+      printInMs?: number
+    } = {}
+  ) => {
+    imageState = { complete: true, naturalWidth: 640 }
+    render(
+      <NewspaperImage
+        src="/a.jpg"
+        alt="A"
+        printIn
+        {...props}
+      />
+    )
+  }
+
+  beforeEach(() => {
+    frames = new Map()
+    nextFrame = 0
+    clock = 1000
+    reduce = false
+    finished = false
+    vi.stubGlobal(
+      'requestAnimationFrame',
+      (callback: FrameRequestCallback) => {
+        frames.set(++nextFrame, callback)
+        return nextFrame
+      }
+    )
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+      frames.delete(id)
+    })
+    vi.spyOn(performance, 'now').mockImplementation(
+      () => clock
+    )
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches:
+        query === '(prefers-reduced-motion: reduce)' &&
+        reduce
+    }))
+    Object.defineProperty(
+      HTMLElement.prototype,
+      'getAnimations',
+      {
+        configurable: true,
+        value: () =>
+          finished
+            ? [
+                {
+                  animationName: 'newspaper-image-cover',
+                  playState: 'finished'
+                }
+              ]
+            : []
+      }
+    )
+  })
+
+  afterEach(() => {
+    vi.mocked(performance.now).mockRestore()
+    Reflect.deleteProperty(
+      HTMLElement.prototype,
+      'getAnimations'
+    )
+  })
+
+  it('keeps the cover until the first print', () => {
+    printIn()
+    expect(covered()).toBe(true)
+    resize(300, 200)
+    expect(covered()).toBe(false)
+  })
+
+  it('runs the press 0 → 0.5 → 1 at 0/300/600 ms and stops', () => {
+    printIn()
+    resize(300, 200)
+    expect(presses()).toEqual([0])
+    tick(1300)
+    expect(presses()).toEqual([0, 0.5])
+    tick(1600)
+    expect(presses()).toEqual([0, 0.5, 1])
+    expect(frames.size).toBe(0)
+    expect(lastDraw()?.[2].time).toBe(
+      totalMs(DEFAULT_SETTINGS)
+    )
+  })
+
+  it('follows printInMs', () => {
+    printIn({ printInMs: 1000 })
+    resize(300, 200)
+    tick(1250)
+    expect(presses()).toEqual([0, 0.25])
+  })
+
+  it('keeps the animated press on a redraw mid-run', () => {
+    printIn()
+    resize(300, 200)
+    tick(1300)
+    resize(400, 200)
+    expect(presses()).toEqual([0, 0.5, 0.5])
+  })
+
+  it('prints at press 1 with respectReducedMotion and a reduce match', () => {
+    reduce = true
+    printIn({ respectReducedMotion: true })
+    resize(300, 200)
+    expect(presses()).toEqual([1])
+    expect(frames.size).toBe(0)
+    expect(covered()).toBe(false)
+  })
+
+  it('still animates with a reduce match but no respectReducedMotion', () => {
+    reduce = true
+    printIn()
+    resize(300, 200)
+    expect(presses()).toEqual([0])
+    expect(frames.size).toBe(1)
+  })
+
+  it('still animates with respectReducedMotion and no reduce match', () => {
+    printIn({ respectReducedMotion: true })
+    resize(300, 200)
+    expect(presses()).toEqual([0])
+    expect(frames.size).toBe(1)
+  })
+
+  it('prints at press 1 once the cover animation has finished', () => {
+    finished = true
+    printIn()
+    resize(300, 200)
+    expect(presses()).toEqual([1])
+    expect(frames.size).toBe(0)
+  })
+
+  it('removes the cover on a loss before the first print, then restores at press 1', () => {
+    printIn()
+    act(() => fake.options.onLost?.())
+    expect(covered()).toBe(false)
+    fake.lost = true
+    resize(300, 200)
+    fake.lost = false
+    act(() => fake.options.onRestore?.())
+    expect(presses().at(-1)).toBe(1)
+    expect(frames.size).toBe(0)
+  })
+
+  it('does not print in after the first print', () => {
+    printIn()
+    resize(300, 200)
+    tick(1600)
+    fire('load')
+    expect(presses()).toEqual([0, 1, 1])
+    expect(frames.size).toBe(0)
+  })
+
+  it('cancels the frame on unmount', () => {
+    printIn()
+    resize(300, 200)
+    expect(frames.size).toBe(1)
+    act(() => root.unmount())
+    expect(frames.size).toBe(0)
+    root = createRoot(container)
+  })
+
+  it('without printIn: no cover and press 1', () => {
+    imageState = { complete: true, naturalWidth: 640 }
+    render(<NewspaperImage src="/a.jpg" alt="A" />)
+    expect(covered()).toBe(false)
+    resize(300, 200)
+    expect(presses()).toEqual([1])
+    expect(frames.size).toBe(0)
+  })
+})
