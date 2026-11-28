@@ -1,15 +1,28 @@
-import type {
-  CSSProperties,
-  ImgHTMLAttributes,
-  Ref
+import {
+  type CSSProperties,
+  type ImgHTMLAttributes,
+  type Ref,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
 } from 'react'
 
-import type { Fit } from './core/geometry.js'
-import type {
-  PrintSettings,
-  SettingsInput
+import { totalMs } from './core/clock.js'
+import type { Fit, Placement } from './core/geometry.js'
+import type { PrintView } from './core/printer.js'
+import {
+  type PrintSettings,
+  resolveSettings,
+  type SettingsInput
 } from './core/settings.js'
-import { placementStyle, splitSettings } from './props.js'
+import { createSharedPrinter } from './core/sharedPrinter.js'
+import {
+  placementStyle,
+  settingsKey,
+  splitSettings
+} from './props.js'
 
 type ImageAttributes = Omit<
   ImgHTMLAttributes<HTMLImageElement>,
@@ -63,6 +76,17 @@ const CANVAS: CSSProperties = {
   pointerEvents: 'none'
 }
 
+// The calls the mounted print takes from later renders.
+interface Print {
+  settings(settings: PrintSettings): void
+  place(): void
+}
+
+const warnUnprintable = (src: string) =>
+  console.warn(
+    `newspaper-image: ${src} could not be printed, so the plain image shows. An image from another origin needs the crossOrigin attribute and a CORS header from its server.`
+  )
+
 // An <img> with the newspaper print over it on a canvas. The <img>
 // carries the alt text, the server render and every image
 // attribute; it shows wherever the print cannot.
@@ -71,7 +95,7 @@ export function NewspaperImage(props: NewspaperImageProps) {
     src,
     alt,
     fromSrc: _fromSrc,
-    settings: _settings,
+    settings: settingsProp,
     fit = 'cover',
     position = [0.5, 0.5],
     reveal: _reveal,
@@ -84,7 +108,143 @@ export function NewspaperImage(props: NewspaperImageProps) {
     ref,
     ...rest
   } = props
-  const [_overrides, image] = splitSettings(rest)
+  const [overrides, image] = splitSettings(rest)
+  const resolved = resolveSettings(settingsProp, overrides)
+  const key = settingsKey(resolved)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new object with the same values keeps the previous one
+  const settings = useMemo(() => resolved, [key])
+  const [x, y] = position
+
+  const [printable, setPrintable] = useState(true)
+  const imgRef = useRef<HTMLImageElement | null>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const latest = useRef({ src, settings, fit, x, y })
+  latest.current = { src, settings, fit, x, y }
+  const print = useRef<Print | null>(null)
+
+  const setImg = useCallback(
+    (node: HTMLImageElement | null) => {
+      imgRef.current = node
+      if (typeof ref === 'function') return ref(node)
+      if (ref) ref.current = node
+    },
+    [ref]
+  )
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const img = imgRef.current
+    if (!canvas || !img) return
+    let view: PrintView | null = null
+    let attached = false
+    let stopped = false
+
+    const draw = () => {
+      if (!view || !attached) return
+      printer?.draw(view, {
+        time: totalMs(latest.current.settings),
+        fade: 0,
+        press: 1
+      })
+    }
+    const printer = createSharedPrinter(canvas, {
+      settings: latest.current.settings,
+      onRestore: () => draw()
+    })
+    if (!printer) {
+      setPrintable(false)
+      return
+    }
+    let applied = latest.current.settings
+
+    let placed = ''
+    const placement = (): Placement => {
+      const { fit, x, y } = latest.current
+      placed = [fit, x, y].join()
+      return { fit, position: [x, y] }
+    }
+    const stop = () => {
+      if (stopped) return
+      stopped = true
+      observer.disconnect()
+      img.removeEventListener('load', onLoad)
+      img.removeEventListener('error', fail)
+      printer.dispose()
+      print.current = null
+    }
+    const fail = () => {
+      stop()
+      setPrintable(false)
+    }
+    // False, with the print stopped, when the upload throws.
+    const setTo = () => {
+      try {
+        printer.setTo(img, placement())
+        return true
+      } catch {
+        warnUnprintable(latest.current.src)
+        fail()
+        return false
+      }
+    }
+    const onLoad = () => {
+      if (!setTo()) return
+      if (!attached) {
+        attached = true
+        printer.setFrom(img, placement())
+      }
+      draw()
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return
+      const { width: W, height: H } = entry.contentRect
+      const dpr = window.devicePixelRatio || 1
+      const width = Math.round(W * dpr)
+      const height = Math.round(H * dpr)
+      if (!width || !height) {
+        view = null
+        return
+      }
+      if (canvas.width !== width) canvas.width = width
+      if (canvas.height !== height) canvas.height = height
+      view = { W, H, origin: [0, 0], dpr }
+      draw()
+    })
+
+    img.addEventListener('load', onLoad)
+    img.addEventListener('error', fail)
+    observer.observe(canvas)
+    print.current = {
+      settings(next) {
+        if (next === applied) return
+        applied = next
+        printer.setSettings(next)
+        draw()
+      },
+      place() {
+        const { fit, x, y } = latest.current
+        if (!attached || placed === [fit, x, y].join())
+          return
+        if (!setTo()) return
+        printer.setFrom(img, placement())
+        draw()
+      }
+    }
+    if (img.complete) {
+      if (img.naturalWidth > 0) onLoad()
+      else fail()
+    }
+    return stop
+  }, [])
+
+  useEffect(() => {
+    print.current?.settings(settings)
+  }, [settings])
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fit and position are read through `latest`
+  useEffect(() => {
+    print.current?.place()
+  }, [fit, x, y])
 
   return (
     <span
@@ -93,12 +253,18 @@ export function NewspaperImage(props: NewspaperImageProps) {
     >
       <img
         {...image}
-        ref={ref}
+        ref={setImg}
         src={src}
         alt={alt}
-        style={{ ...IMG, ...placementStyle(fit, position) }}
+        style={{ ...IMG, ...placementStyle(fit, [x, y]) }}
       />
-      <canvas aria-hidden style={CANVAS} />
+      {printable && (
+        <canvas
+          ref={canvasRef}
+          aria-hidden
+          style={CANVAS}
+        />
+      )}
     </span>
   )
 }
