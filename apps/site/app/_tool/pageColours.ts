@@ -7,12 +7,25 @@ import {
 const READABLE = 4.5
 const DIM = 0.3
 const RULE = 0.8
+const CODE_TINT = 0.07
+const HUE_TO_INK = [0.35, 0.5, 0.65, 0.8, 1]
+
+// The CMYK plate inks of the print: printShader.ts, mode 1.
+const PLATES = {
+  '--code-tag': '#eb148c',
+  '--code-attr': '#00a8ed',
+  '--code-string': '#ffed0d'
+} as const
 
 export interface PageColours {
   '--paper': string
   '--ink': string
   '--ink-dim': string
   '--rule': string
+  '--code-bg': string
+  '--code-tag': string
+  '--code-attr': string
+  '--code-string': string
 }
 
 const linear = (c: number) =>
@@ -57,11 +70,23 @@ export function pageColours(
           (a, b) => contrast(b, paper) - contrast(a, paper)
         )[0]
   const dim = mix(ink, paper, DIM)
+  const tint = mix(paper, ink, CODE_TINT)
+  const codeBg = contrast(ink, tint) >= READABLE ? tint : paper
+  // A plate ink moved towards the ink in steps until it reads on the
+  // code background; the last step is the ink itself.
+  const token = (plate: string) =>
+    HUE_TO_INK.map((t) => mix(plate, ink, t)).find(
+      (c) => contrast(c, codeBg) >= READABLE
+    ) ?? ink
   return {
     '--paper': paper,
     '--ink': ink,
     '--ink-dim':
       contrast(dim, paper) >= READABLE ? dim : ink,
-    '--rule': mix(ink, paper, RULE)
+    '--rule': mix(ink, paper, RULE),
+    '--code-bg': codeBg,
+    '--code-tag': token(PLATES['--code-tag']),
+    '--code-attr': token(PLATES['--code-attr']),
+    '--code-string': token(PLATES['--code-string'])
   }
 }
