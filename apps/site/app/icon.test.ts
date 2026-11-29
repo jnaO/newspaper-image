@@ -49,3 +49,13 @@ describe('icon.svg', () => {
     expect(circlesIn(svg)).toBe(45)
   })
 })
+
+describe('apple-icon.png', () => {
+  it('is 180 by 180 pixels', () => {
+    const png = readFileSync(
+      new URL('./apple-icon.png', import.meta.url)
+    )
+    expect(png.readUInt32BE(16)).toBe(180)
+    expect(png.readUInt32BE(20)).toBe(180)
+  })
+})
