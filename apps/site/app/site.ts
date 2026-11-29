@@ -5,6 +5,10 @@ export const NPM_URL =
   'https://www.npmjs.com/package/newspaper-image'
 export const AUTHOR_URL = 'https://jnao.se'
 
+// The copyright holder in LICENSE, who holds the sample photos
+// (public/samples/NOTICE.txt).
+export const PHOTO_HOLDER = 'Jan'
+
 export const TITLE = 'newspaper-image: settings tool'
 export const DESCRIPTION =
   'Tune the newspaper print on your own photos, then copy the settings for <NewspaperImage>.'

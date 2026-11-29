@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { PHOTO_HOLDER } from '../site'
 import { ScrollDemo } from './ScrollDemo'
 import styles from './tool.module.css'
 
@@ -163,8 +164,8 @@ export function Usage() {
 
       <footer className={styles.footer}>
         <p>
-          The code is MIT licensed. The sample photos are ©
-          Jan, all rights reserved.
+          The code is MIT licensed. The sample photos are ©{' '}
+          {PHOTO_HOLDER}, all rights reserved.
         </p>
       </footer>
     </>
