@@ -24,6 +24,7 @@ interface PanelProps {
   onLeave: () => void
   onScrub: () => void
   onPrintIn: () => void
+  onCopy: () => void
   children?: ReactNode
 }
 
@@ -149,6 +150,7 @@ export function Panel({
   onLeave,
   onScrub,
   onPrintIn,
+  onCopy,
   children
 }: PanelProps) {
   return (
@@ -174,6 +176,9 @@ export function Panel({
         </button>
         <button type="button" onClick={onPrintIn}>
           Print in
+        </button>
+        <button type="button" onClick={onCopy}>
+          Copy settings
         </button>
       </div>
       <div className={styles.readout}>{readout}</div>

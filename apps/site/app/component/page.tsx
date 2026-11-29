@@ -5,6 +5,7 @@ import Link from 'next/link'
 
 import { ComponentControls } from './ComponentControls'
 import styles from './component.module.css'
+import { settings as settingsTs } from './settings'
 import settings from './settings.json'
 
 export const metadata: Metadata = {
@@ -62,6 +63,20 @@ export default async function ComponentPage() {
         <figcaption>
           Settings from a saved file, printed in one blue
           ink with coarser dots.
+        </figcaption>
+      </figure>
+
+      <figure className={styles.figure}>
+        <NewspaperImage
+          className={styles.photo}
+          src="/samples/forest.jpg"
+          alt="A forest printed in one blue ink, from a TypeScript settings file"
+          width={2400}
+          height={1176}
+          settings={settingsTs}
+        />
+        <figcaption>
+          The same settings, saved as a TypeScript file.
         </figcaption>
       </figure>
 

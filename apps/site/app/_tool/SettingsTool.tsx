@@ -17,7 +17,10 @@ import {
 } from 'react'
 
 import { PRESETS } from '../presets'
+import { COPY_FAILED, copyText } from './clipboard'
 import { applyPreset } from './controls'
+import { Export } from './Export'
+import { exportJson } from './exportCode'
 import { isImageFile, localImageUrl } from './images'
 import { Panel } from './Panel'
 import {
@@ -67,6 +70,7 @@ export function SettingsTool() {
   const [from, setFrom] = useState('bg')
   const [notice, setNotice] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
+  const [copied, setCopied] = useState<string | null>(null)
   const held = useRef({ photo: 'forest', from: 'bg' })
 
   const settingsRef = useRef(settings)
@@ -83,6 +87,7 @@ export function SettingsTool() {
   const play = useCallback(
     (direction: 1 | -1, run = settingsRef.current) => {
       stop()
+      setCopied(null)
       const duration = totalMs(run) * speedRef.current
       const start = performance.now()
       setReveal(direction > 0 ? 0 : 1)
@@ -128,6 +133,7 @@ export function SettingsTool() {
     held.current[which] = choice
     ;(which === 'photo' ? setPhoto : setFrom)(choice)
     setNotice(null)
+    setCopied(null)
     setPrintIn(false)
   }
 
@@ -159,6 +165,7 @@ export function SettingsTool() {
   const update = (next: PrintSettings) => {
     settingsRef.current = next
     setSettings(next)
+    setCopied(null)
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(next))
     } catch {}
@@ -199,7 +206,9 @@ export function SettingsTool() {
     ? LOCAL_ALT
     : (SAMPLES.find((s) => s.id === photo)?.alt ?? '')
   const total = totalMs(settings)
-  const readout = `t = ${Math.round(reveal * total)} / ${Math.round(total)} ms`
+  const readout =
+    copied ??
+    `t = ${Math.round(reveal * total)} / ${Math.round(total)} ms`
 
   return (
     <main className={styles.root}>
@@ -247,15 +256,32 @@ export function SettingsTool() {
             play(1, next)
           }}
           speed={speed}
-          onSpeed={setSpeed}
+          onSpeed={(v) => {
+            setCopied(null)
+            setSpeed(v)
+          }}
           fade={fade}
-          onFade={setFade}
+          onFade={(v) => {
+            setCopied(null)
+            setFade(v)
+          }}
           scrub={scrub}
           readout={readout}
           onReveal={() => play(1)}
           onLeave={() => play(-1)}
-          onScrub={() => setScrub((on) => !on)}
+          onScrub={() => {
+            setCopied(null)
+            setScrub((on) => !on)
+          }}
+          onCopy={async () =>
+            setCopied(
+              (await copyText(exportJson(settings)))
+                ? 'Settings copied'
+                : COPY_FAILED
+            )
+          }
           onPrintIn={() => {
+            setCopied(null)
             setPrintIn(true)
             setPrintKey((k) => k + 1)
           }}
@@ -281,6 +307,7 @@ export function SettingsTool() {
           </p>
         )}
       </section>
+      <Export settings={settings} />
     </main>
   )
 }
