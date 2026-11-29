@@ -85,69 +85,72 @@ export function Usage() {
           </p>
         </Story>
 
-        <Story
-          id="props"
-          kicker="Reference"
-          headline="Props you will reach for"
-        >
-          <ul>
-            <li>
-              <code>settings</code>: the object you copied
-              above. Any single setting, such as{' '}
-              <code>cell</code> or <code>ink</code>, also
-              works as its own prop and overrides{' '}
-              <code>settings</code>.
-            </li>
-            <li>
-              <code>fromSrc</code> and <code>reveal</code>:{' '}
-              <code>fromSrc</code> is a second photo, and{' '}
-              <code>reveal</code> (0 to 1, default 1) prints
-              from it to <code>src</code>.
-            </li>
-            <li>
-              <code>fade</code>: 0 to 1, default 0. At 1 the
-              clean photo shows.
-            </li>
-            <li>
-              <code>printIn</code>: starts as blank paper
-              that prints in when the page loads.{' '}
-              <code>printInMs</code> sets how long (default
-              600). <code>respectReducedMotion</code> skips
-              the print-in for readers who ask their device
-              for reduced motion.
-            </li>
-            <li>
-              <code>fit</code> and <code>position</code>:{' '}
-              <code>fit</code> is <code>'cover'</code>{' '}
-              (default) or <code>'fill'</code>.{' '}
-              <code>position</code> is <code>[x, y]</code>,
-              each 0 to 1 (default <code>[0.5, 0.5]</code>),
-              and picks which part of a cropped photo stays
-              in view.
-            </li>
-          </ul>
-        </Story>
+        <div className={styles.railStories}>
+          <Story
+            id="props"
+            kicker="Reference"
+            headline="Props you will reach for"
+          >
+            <ul>
+              <li>
+                <code>settings</code>: the object you copied
+                above. Any single setting, such as{' '}
+                <code>cell</code> or <code>ink</code>, also
+                works as its own prop and overrides{' '}
+                <code>settings</code>.
+              </li>
+              <li>
+                <code>fromSrc</code> and <code>reveal</code>
+                : <code>fromSrc</code> is a second photo,
+                and <code>reveal</code> (0 to 1, default 1)
+                prints from it to <code>src</code>.
+              </li>
+              <li>
+                <code>fade</code>: 0 to 1, default 0. At 1
+                the clean photo shows.
+              </li>
+              <li>
+                <code>printIn</code>: starts as blank paper
+                that prints in when the page loads.{' '}
+                <code>printInMs</code> sets how long
+                (default 600).{' '}
+                <code>respectReducedMotion</code> skips the
+                print-in for readers who ask their device
+                for reduced motion.
+              </li>
+              <li>
+                <code>fit</code> and <code>position</code>:{' '}
+                <code>fit</code> is <code>'cover'</code>{' '}
+                (default) or <code>'fill'</code>.{' '}
+                <code>position</code> is <code>[x, y]</code>
+                , each 0 to 1 (default{' '}
+                <code>[0.5, 0.5]</code>), and picks which
+                part of a cropped photo stays in view.
+              </li>
+            </ul>
+          </Story>
 
-        <Story
-          id="two-things"
-          kicker="Before you ship"
-          headline="Two things to know"
-          condensed
-        >
-          <ul>
-            <li>
-              A photo from another site needs that site to
-              allow it (CORS) and{' '}
-              <code>crossOrigin="anonymous"</code> on the
-              component. Without both, the plain photo
-              shows.
-            </li>
-            <li>
-              Without WebGL2 or JavaScript, readers see the
-              plain photo.
-            </li>
-          </ul>
-        </Story>
+          <Story
+            id="two-things"
+            kicker="Before you ship"
+            headline="Two things to know"
+            condensed
+          >
+            <ul>
+              <li>
+                A photo from another site needs that site to
+                allow it (CORS) and{' '}
+                <code>crossOrigin="anonymous"</code> on the
+                component. Without both, the plain photo
+                shows.
+              </li>
+              <li>
+                Without WebGL2 or JavaScript, readers see
+                the plain photo.
+              </li>
+            </ul>
+          </Story>
+        </div>
 
         <Story
           id="fade-on-scroll"

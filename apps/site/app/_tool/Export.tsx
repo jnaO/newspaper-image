@@ -54,33 +54,39 @@ export function Export({
   const file =
     format === 'json' ? 'settings.json' : 'settings.ts'
   return (
-    <section className={styles.section}>
-      <p className={styles.kicker}>Your settings</p>
-      <h2>Use these settings</h2>
-      <p>
-        Save this as {file} next to your component, then
-        pass it as the settings prop.
-      </p>
-      <Art sample="bg" />
-      <div className={styles.formats}>
-        {FORMATS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            aria-pressed={format === f.id}
-            className={format === f.id ? styles.on : ''}
-            onClick={() => setFormat(f.id)}
-          >
-            {f.label}
-          </button>
-        ))}
+    <section
+      className={`${styles.section} ${styles.export}`}
+    >
+      <div>
+        <p className={styles.kicker}>Your settings</p>
+        <h2>Use these settings</h2>
+        <p>
+          Save this as {file} next to your component, then
+          pass it as the settings prop.
+        </p>
+        <Art sample="bg" />
       </div>
-      <CodeBlock key={`settings-${format}`} code={code} />
-      <h3>Then print a photo with them</h3>
-      <CodeBlock
-        key={`usage-${format}`}
-        code={usageSnippet(format)}
-      />
+      <div>
+        <div className={styles.formats}>
+          {FORMATS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={format === f.id}
+              className={format === f.id ? styles.on : ''}
+              onClick={() => setFormat(f.id)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <CodeBlock key={`settings-${format}`} code={code} />
+        <h3>Then print a photo with them</h3>
+        <CodeBlock
+          key={`usage-${format}`}
+          code={usageSnippet(format)}
+        />
+      </div>
     </section>
   )
 }

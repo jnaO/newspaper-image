@@ -234,108 +234,113 @@ export function SettingsTool({
       style={colours as CSSProperties}
     >
       <PrintContext value={settings}>
-        {masthead}
-        <div
-          className={`${styles.band} ${panelHidden ? styles.bandWide : ''}`}
-        >
-          <figure className={styles.lead}>
-            {/* biome-ignore lint/a11y/noStaticElementInteractions: a drop target for image files */}
-            <section
-              className={styles.preview}
-              onPointerMove={onPointerMove}
-              onDragOver={onDragOver}
-              onDragLeave={onDragLeave}
-              onDrop={onDrop}
-            >
-              <NewspaperImage
-                key={`${src}|${fromSrc}|${printKey}`}
-                className={styles.print}
-                src={src}
-                fromSrc={fromSrc}
-                alt={alt}
-                onError={() => setNotice(CANT_SHOW)}
-                position={[0, 0.5]}
-                settings={settings}
-                reveal={reveal}
-                fade={fade}
-                printIn={printIn}
-              />
-              {dragging ? (
-                <p className={styles.drop}>{DROP_HINT}</p>
-              ) : null}
-              {notice ? (
-                <p role="status" className={styles.notice}>
-                  {notice}
-                </p>
-              ) : null}
-              {webgl ? null : (
-                <p role="alert" className={styles.alert}>
-                  {WEBGL_MESSAGE}
-                </p>
-              )}
-            </section>
-            <LeadCaption credit={!isLocal(photo)} />
-          </figure>
-          <Panel
-            settings={settings}
-            hidden={panelHidden}
-            onChange={(key, value) =>
-              update({ ...settings, [key]: value })
-            }
-            onPreset={(name) => {
-              const next = applyPreset(
-                settings,
-                PRESETS[name]
-              )
-              update(next)
-              play(1, next)
-            }}
-            onReset={() => {
-              const next = { ...DEFAULT_SETTINGS }
-              update(next)
-              play(1, next)
-            }}
-            speed={speed}
-            onSpeed={(v) => {
-              setCopied(null)
-              setSpeed(v)
-            }}
-            fade={fade}
-            onFade={(v) => {
-              setCopied(null)
-              setFade(v)
-            }}
-            scrub={scrub}
-            readout={readout}
-            onReveal={() => play(1)}
-            onLeave={() => play(-1)}
-            onScrub={() => {
-              setCopied(null)
-              setScrub((on) => !on)
-            }}
-            onCopy={async () =>
-              setCopied(
-                (await copyText(exportJson(settings)))
-                  ? 'Settings copied'
-                  : COPY_FAILED
-              )
-            }
-            onPrintIn={() => {
-              setCopied(null)
-              setPrintIn(true)
-              setPrintKey((k) => k + 1)
-            }}
+        <div className={styles.front}>
+          {masthead}
+          <div
+            className={`${styles.band} ${panelHidden ? styles.bandWide : ''}`}
           >
-            <Photos
-              photo={photo}
-              from={from}
-              onChoose={choose}
-              onFile={chooseFile}
-            />
-          </Panel>
+            <figure className={styles.lead}>
+              {/* biome-ignore lint/a11y/noStaticElementInteractions: a drop target for image files */}
+              <section
+                className={styles.preview}
+                onPointerMove={onPointerMove}
+                onDragOver={onDragOver}
+                onDragLeave={onDragLeave}
+                onDrop={onDrop}
+              >
+                <NewspaperImage
+                  key={`${src}|${fromSrc}|${printKey}`}
+                  className={styles.print}
+                  src={src}
+                  fromSrc={fromSrc}
+                  alt={alt}
+                  onError={() => setNotice(CANT_SHOW)}
+                  position={[0, 0.5]}
+                  settings={settings}
+                  reveal={reveal}
+                  fade={fade}
+                  printIn={printIn}
+                />
+                {dragging ? (
+                  <p className={styles.drop}>{DROP_HINT}</p>
+                ) : null}
+                {notice ? (
+                  <p
+                    role="status"
+                    className={styles.notice}
+                  >
+                    {notice}
+                  </p>
+                ) : null}
+                {webgl ? null : (
+                  <p role="alert" className={styles.alert}>
+                    {WEBGL_MESSAGE}
+                  </p>
+                )}
+              </section>
+              <LeadCaption credit={!isLocal(photo)} />
+            </figure>
+            <Panel
+              settings={settings}
+              hidden={panelHidden}
+              onChange={(key, value) =>
+                update({ ...settings, [key]: value })
+              }
+              onPreset={(name) => {
+                const next = applyPreset(
+                  settings,
+                  PRESETS[name]
+                )
+                update(next)
+                play(1, next)
+              }}
+              onReset={() => {
+                const next = { ...DEFAULT_SETTINGS }
+                update(next)
+                play(1, next)
+              }}
+              speed={speed}
+              onSpeed={(v) => {
+                setCopied(null)
+                setSpeed(v)
+              }}
+              fade={fade}
+              onFade={(v) => {
+                setCopied(null)
+                setFade(v)
+              }}
+              scrub={scrub}
+              readout={readout}
+              onReveal={() => play(1)}
+              onLeave={() => play(-1)}
+              onScrub={() => {
+                setCopied(null)
+                setScrub((on) => !on)
+              }}
+              onCopy={async () =>
+                setCopied(
+                  (await copyText(exportJson(settings)))
+                    ? 'Settings copied'
+                    : COPY_FAILED
+                )
+              }
+              onPrintIn={() => {
+                setCopied(null)
+                setPrintIn(true)
+                setPrintKey((k) => k + 1)
+              }}
+            >
+              <Photos
+                photo={photo}
+                from={from}
+                onChoose={choose}
+                onFile={chooseFile}
+              />
+            </Panel>
+          </div>
+          <Export settings={settings} />
         </div>
-        <Export settings={settings} />
-        {children}
+        <div className={styles.back}>{children}</div>
       </PrintContext>
     </div>
   )

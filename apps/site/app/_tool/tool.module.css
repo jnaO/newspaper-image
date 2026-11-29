@@ -27,9 +27,7 @@
   grid-template-columns: minmax(0, 1fr) 320px;
   align-items: start;
   gap: 1.5rem;
-  max-width: 84rem;
-  margin: 0 auto;
-  padding: 1.25rem 1rem 0;
+  padding-top: 1.25rem;
 }
 
 .bandWide {
@@ -381,10 +379,8 @@
 }
 
 .section {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 3rem 1rem;
-  font-size: 15px;
+  padding: 2.5rem 0 1rem;
+  font-size: 1.0625rem;
   line-height: 1.5;
 }
 
@@ -498,9 +494,7 @@
 
 .footer {
   font-family: var(--font-sans);
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 2rem 1rem 3rem;
+  padding: 1.5rem 0 3rem;
   border-top: 1px solid var(--rule);
   color: var(--ink-dim);
   font-size: 13px;
@@ -511,9 +505,7 @@
 }
 
 .masthead {
-  max-width: 84rem;
-  margin: 0 auto;
-  padding: 3rem 1rem 0;
+  padding-top: 3rem;
   text-align: center;
 }
 
@@ -557,21 +549,19 @@
 }
 
 .second {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 2rem 1rem 1rem;
+  padding: 2rem 0 1rem;
   font-size: 1.0625rem;
   line-height: 1.5;
 }
 
 .strip {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.35rem 1.25rem;
   padding: 0.5rem 0 0.6rem;
   border-top: 3px solid var(--ink);
-  border-bottom: 1px solid var(--rule);
   font-family: var(--font-sans);
   font-size: 13px;
 }
@@ -601,23 +591,26 @@
 }
 
 .story {
-  padding: 1.5rem 0;
+  container-type: inline-size;
+  min-width: 0;
+  padding: 1.25rem 0 1.5rem;
+  border-top: 1px solid var(--rule);
   scroll-margin-top: 2.5rem;
 }
 
-.story + .story {
-  border-top: 1px solid var(--rule);
+.railStories {
+  display: contents;
 }
 
 .headline {
   margin: 0 0 0.75rem;
-  font-size: 1.75rem;
+  font-size: clamp(1.5rem, 7cqi, 2.5rem);
   font-weight: 600;
   line-height: 1.1;
 }
 
 .headline.condensed {
-  font-size: 2.5rem;
+  font-size: clamp(2.25rem, 12cqi, 3.5rem);
   font-weight: 500;
 }
 
@@ -631,4 +624,95 @@
 
 .second code {
   font-size: 0.85em;
+}
+
+/* Page layout by width. */
+
+.front,
+.back {
+  min-width: 0;
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.export > div {
+  min-width: 0;
+}
+
+@media (min-width: 40rem) {
+  .second {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 2rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .front,
+  .back {
+    padding: 0 1.5rem;
+  }
+
+  .export {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 2rem;
+  }
+
+  .export > div + div {
+    padding-left: 2rem;
+    border-left: 1px solid var(--rule);
+  }
+
+  .second {
+    grid-template-columns: minmax(0, 1fr) minmax(
+        16rem,
+        22rem
+      );
+    grid-template-rows: auto auto auto 1fr;
+  }
+
+  .second > .story {
+    grid-column: 1;
+  }
+
+  .railStories {
+    display: block;
+    grid-column: 2;
+    grid-row: 2 / span 3;
+    align-self: stretch;
+    padding-left: 2rem;
+    border-left: 1px solid var(--rule);
+  }
+}
+
+@media (min-width: 150rem) {
+  .paper {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    justify-content: center;
+    max-width: 180rem;
+    margin: 0 auto;
+  }
+
+  .front,
+  .back {
+    width: 100%;
+    max-width: 84rem;
+    padding: 0 3rem;
+    box-sizing: border-box;
+  }
+
+  .front {
+    justify-self: end;
+  }
+
+  .back {
+    justify-self: start;
+    padding-top: 2.5rem;
+    border-left: 1px solid var(--rule);
+  }
 }
