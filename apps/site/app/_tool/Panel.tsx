@@ -196,58 +196,60 @@ export function Panel({
           Reset
         </button>
       </div>
-      {children}
-      {CONTROLS.map((group) => (
-        <section key={group.heading}>
-          <h2>{group.heading}</h2>
-          {group.controls.map((control) => {
-            const value = settings[control.key]
-            return (
-              <div
-                key={control.key}
-                className={`${styles.row} ${control.kind === 'check' ? styles.check : ''}`}
-              >
-                <label htmlFor={`control-${control.key}`}>
-                  {control.label}
-                  <small>{control.key}</small>
-                </label>
-                <Field
-                  control={control}
-                  value={value}
-                  onChange={onChange}
-                />
-                {control.kind === 'range' ? (
-                  <output>{String(value)}</output>
-                ) : null}
-              </div>
-            )
-          })}
-          {group.heading === 'Reveal' ? (
-            <PageRange
-              id="control-speed"
-              label="Slow-mo ×"
-              note="preview only"
-              min={1}
-              max={8}
-              step={0.5}
-              value={speed}
-              onChange={onSpeed}
-            />
-          ) : null}
-          {group.heading === 'Fade' ? (
-            <PageRange
-              id="control-fade"
-              label="Fade to photo"
-              note="fade"
-              min={0}
-              max={1}
-              step={0.01}
-              value={fade}
-              onChange={onFade}
-            />
-          ) : null}
-        </section>
-      ))}
+      <div className={styles.groups}>
+        {children}
+        {CONTROLS.map((group) => (
+          <section key={group.heading}>
+            <h2>{group.heading}</h2>
+            {group.controls.map((control) => {
+              const value = settings[control.key]
+              return (
+                <div
+                  key={control.key}
+                  className={`${styles.row} ${control.kind === 'check' ? styles.check : ''}`}
+                >
+                  <label htmlFor={`control-${control.key}`}>
+                    {control.label}
+                    <small>{control.key}</small>
+                  </label>
+                  <Field
+                    control={control}
+                    value={value}
+                    onChange={onChange}
+                  />
+                  {control.kind === 'range' ? (
+                    <output>{String(value)}</output>
+                  ) : null}
+                </div>
+              )
+            })}
+            {group.heading === 'Reveal' ? (
+              <PageRange
+                id="control-speed"
+                label="Slow-mo ×"
+                note="preview only"
+                min={1}
+                max={8}
+                step={0.5}
+                value={speed}
+                onChange={onSpeed}
+              />
+            ) : null}
+            {group.heading === 'Fade' ? (
+              <PageRange
+                id="control-fade"
+                label="Fade to photo"
+                note="fade"
+                min={0}
+                max={1}
+                step={0.01}
+                value={fade}
+                onChange={onFade}
+              />
+            ) : null}
+          </section>
+        ))}
+      </div>
     </aside>
   )
 }

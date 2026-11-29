@@ -56,6 +56,22 @@ function hasWebGl2() {
   return true
 }
 
+// Matches tool.module.css's two-page spread, where each page scrolls
+// on its own.
+const SPREAD = '(min-width: 150rem)'
+
+function useSpread() {
+  const [spread, setSpread] = useState(false)
+  useEffect(() => {
+    const query = matchMedia(SPREAD)
+    const sync = () => setSpread(query.matches)
+    sync()
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
+  }, [])
+  return spread
+}
+
 export function SettingsTool({
   masthead,
   usage,
@@ -209,6 +225,7 @@ export function SettingsTool({
     setReveal(clamp01((e.clientX - box.left) / box.width))
   }
 
+  const spread = useSpread()
   const colours = pageColours(settings)
   const paper = colours['--paper']
   useEffect(() => {
@@ -236,7 +253,13 @@ export function SettingsTool({
       style={colours as CSSProperties}
     >
       <PrintContext value={settings}>
-        <div className={styles.front}>
+        {/* biome-ignore lint/a11y/useSemanticElements: a <section> here breaks check-tool.cjs, which takes the preview as the first `main section` */}
+        <div
+          className={styles.front}
+          role="region"
+          aria-label="Front page"
+          tabIndex={spread ? 0 : undefined}
+        >
           {masthead}
           <div
             className={`${styles.band} ${panelHidden ? styles.bandWide : ''}`}
@@ -342,7 +365,15 @@ export function SettingsTool({
           </div>
           <Export settings={settings} usage={usage} />
         </div>
-        <div className={styles.back}>{children}</div>
+        {/* biome-ignore lint/a11y/useSemanticElements: a <section> here breaks check-tool.cjs, which takes the preview as the first `main section` */}
+        <div
+          className={styles.back}
+          role="region"
+          aria-label="Second page"
+          tabIndex={spread ? 0 : undefined}
+        >
+          {children}
+        </div>
       </PrintContext>
     </div>
   )

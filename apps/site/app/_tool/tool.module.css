@@ -106,7 +106,7 @@
   font-family: inherit;
 }
 
-.panelHidden {
+.panel.panelHidden {
   display: none;
 }
 
@@ -711,27 +711,67 @@
   .paper {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    justify-content: center;
-    max-width: 180rem;
-    margin: 0 auto;
+    height: 100dvh;
   }
 
   .front,
   .back {
-    width: 100%;
-    max-width: 84rem;
-    padding: 0 3rem;
     box-sizing: border-box;
+    max-width: none;
+    height: 100dvh;
+    margin: 0;
+    padding: 0 max(3rem, calc((100% - 84rem) / 2));
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
-  .front {
-    justify-self: end;
+  .front:focus-visible,
+  .back:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
   }
 
   .back {
-    justify-self: start;
     padding-top: 2.5rem;
     border-left: 1px solid var(--rule);
+  }
+
+  .band,
+  .bandWide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lead {
+    position: static;
+  }
+
+  .panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1.5rem;
+    padding: 0 0 1rem;
+  }
+
+  .panel .buttons button {
+    flex: 0 0 auto;
+    padding: 5px 10px;
+  }
+
+  .readout {
+    min-width: 10em;
+    margin: 0;
+  }
+
+  .groups {
+    flex: 1 0 100%;
+    columns: 4;
+    column-gap: 2rem;
+    column-rule: 1px solid var(--rule);
+  }
+
+  .groups > section {
+    break-inside: avoid;
   }
 }
 
