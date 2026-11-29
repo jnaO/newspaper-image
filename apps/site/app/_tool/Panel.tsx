@@ -204,7 +204,10 @@ export function Panel({
         <div className={styles.groups}>
           {children}
           {CONTROLS.map((group) => (
-            <section key={group.heading}>
+            <section
+              key={group.heading}
+              data-group={group.heading.toLowerCase()}
+            >
               <h2>{group.heading}</h2>
               {group.controls.map((control) => {
                 const value = settings[control.key]

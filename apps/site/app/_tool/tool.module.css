@@ -788,29 +788,61 @@
 }
 
 /* The rail lays itself out by its own width. */
-
-.groups > section {
-  break-inside: avoid;
-}
-
 @container (min-width: 34rem) {
   .panelBody {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
     column-gap: 1.5rem;
   }
 
   .groups {
     grid-column: 1 / -1;
-    columns: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "photos look"
+      "screen tone"
+      "wear reveal"
+      "wear fade";
+    grid-template-rows: auto auto auto 1fr;
     column-gap: 1.5rem;
-    column-rule: 1px solid var(--rule);
   }
 }
 
 @container (min-width: 60rem) {
   .groups {
-    columns: 4;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas:
+      "photos look screen tone"
+      "wear reveal fade .";
+    grid-template-rows: auto auto;
   }
+}
+
+.groups > [data-group="photos"] {
+  grid-area: photos;
+}
+
+.groups > [data-group="look"] {
+  grid-area: look;
+}
+
+.groups > [data-group="screen"] {
+  grid-area: screen;
+}
+
+.groups > [data-group="tone"] {
+  grid-area: tone;
+}
+
+.groups > [data-group="wear"] {
+  grid-area: wear;
+}
+
+.groups > [data-group="reveal"] {
+  grid-area: reveal;
+}
+
+.groups > [data-group="fade"] {
+  grid-area: fade;
 }

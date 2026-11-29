@@ -111,7 +111,7 @@ export function Photos({
   onFile
 }: PhotosProps) {
   return (
-    <section>
+    <section data-group="photos">
       <h2>Photos</h2>
       <PhotoSelect
         which="photo"
