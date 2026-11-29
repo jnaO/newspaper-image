@@ -92,6 +92,7 @@
 .panel {
   --accent: orange;
   container-type: inline-size;
+  align-self: stretch;
   box-sizing: border-box;
   padding: 0 12px 10px;
   border-top: 3px solid var(--ink);
