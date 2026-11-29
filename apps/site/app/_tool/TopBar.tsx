@@ -62,14 +62,6 @@ function Icon({
   )
 }
 
-export function KeysHint() {
-  return (
-    <p className={styles.keys}>
-      H hides the panel · Space replays · S scrubs
-    </p>
-  )
-}
-
 export function TopBar() {
   return (
     <header className={styles.topBar}>

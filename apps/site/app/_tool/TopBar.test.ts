@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { AUTHOR_URL, NPM_URL, REPO_URL } from '../site'
-import { KeysHint, TopBar } from './TopBar'
+import { TopBar } from './TopBar'
 import { Usage } from './Usage'
 
 const bar = renderToStaticMarkup(createElement(TopBar))
@@ -46,16 +46,6 @@ describe('TopBar', () => {
 
   it('holds only the links', () => {
     expect(bar).not.toContain('Space replays')
-  })
-})
-
-describe('KeysHint', () => {
-  it('keeps the keyboard shortcuts hint', () => {
-    expect(
-      renderToStaticMarkup(createElement(KeysHint))
-    ).toContain(
-      'H hides the panel · Space replays · S scrubs'
-    )
   })
 })
 

@@ -24,6 +24,7 @@ import { applyPreset } from './controls'
 import { Export } from './Export'
 import { exportJson } from './exportCode'
 import { isImageFile, localImageUrl } from './images'
+import { LeadCaption } from './LeadCaption'
 import { Panel } from './Panel'
 import {
   isLocal,
@@ -199,11 +200,7 @@ export function SettingsTool({
   }, [play])
 
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
-    if (
-      !scrub ||
-      (e.target as Element).closest('[data-panel]')
-    )
-      return
+    if (!scrub) return
     stop()
     const box = e.currentTarget.getBoundingClientRect()
     setReveal(clamp01((e.clientX - box.left) / box.width))
@@ -236,27 +233,47 @@ export function SettingsTool({
       style={colours as CSSProperties}
     >
       {masthead}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: a drop target for image files */}
-      <section
-        className={styles.preview}
-        onPointerMove={onPointerMove}
-        onDragOver={onDragOver}
-        onDragLeave={onDragLeave}
-        onDrop={onDrop}
+      <div
+        className={`${styles.band} ${panelHidden ? styles.bandWide : ''}`}
       >
-        <NewspaperImage
-          key={`${src}|${fromSrc}|${printKey}`}
-          className={styles.print}
-          src={src}
-          fromSrc={fromSrc}
-          alt={alt}
-          onError={() => setNotice(CANT_SHOW)}
-          position={[0, 0.5]}
-          settings={settings}
-          reveal={reveal}
-          fade={fade}
-          printIn={printIn}
-        />
+        <figure className={styles.lead}>
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: a drop target for image files */}
+          <section
+            className={styles.preview}
+            onPointerMove={onPointerMove}
+            onDragOver={onDragOver}
+            onDragLeave={onDragLeave}
+            onDrop={onDrop}
+          >
+            <NewspaperImage
+              key={`${src}|${fromSrc}|${printKey}`}
+              className={styles.print}
+              src={src}
+              fromSrc={fromSrc}
+              alt={alt}
+              onError={() => setNotice(CANT_SHOW)}
+              position={[0, 0.5]}
+              settings={settings}
+              reveal={reveal}
+              fade={fade}
+              printIn={printIn}
+            />
+            {dragging ? (
+              <p className={styles.drop}>{DROP_HINT}</p>
+            ) : null}
+            {notice ? (
+              <p role="status" className={styles.notice}>
+                {notice}
+              </p>
+            ) : null}
+            {webgl ? null : (
+              <p role="alert" className={styles.alert}>
+                {WEBGL_MESSAGE}
+              </p>
+            )}
+          </section>
+          <LeadCaption credit={!isLocal(photo)} />
+        </figure>
         <Panel
           settings={settings}
           hidden={panelHidden}
@@ -314,20 +331,7 @@ export function SettingsTool({
             onFile={chooseFile}
           />
         </Panel>
-        {dragging ? (
-          <p className={styles.drop}>{DROP_HINT}</p>
-        ) : null}
-        {notice ? (
-          <p role="status" className={styles.notice}>
-            {notice}
-          </p>
-        ) : null}
-        {webgl ? null : (
-          <p role="alert" className={styles.alert}>
-            {WEBGL_MESSAGE}
-          </p>
-        )}
-      </section>
+      </div>
       <Export settings={settings} />
       {children}
     </div>
