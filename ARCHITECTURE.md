@@ -8,7 +8,7 @@ package.json              private workspace root; scripts below; packageManager 
 pnpm-workspace.yaml       packages/*, apps/*; allowBuilds
 biome.json                THE lint/format config for the whole repo; the `next` rule domain applies only under apps/site/**
 .github/workflows/ci.yml  on every pull_request (no branch filter) and push to main: install --frozen-lockfile, lint, test, build
-.github/workflows/release.yml  on a pushed v* tag: install --frozen-lockfile, a guard that fails unless the tag is v plus packages/newspaper-image/package.json's version, then `npm publish --provenance` in packages/newspaper-image (id-token: write; NODE_AUTH_TOKEN from secrets.NPM_TOKEN, unused once npm trusted publishing is set up). prepublishOnly runs lint, the package tests and the build
+.github/workflows/release.yml  on a pushed v* tag: install --frozen-lockfile, a guard that fails unless the tag is v plus packages/newspaper-image/package.json's version, then `npm stage publish` in packages/newspaper-image (id-token: write; npm trusted publishing with the "npm stage publish" permission, no token or secret; provenance is attached automatically). prepublishOnly runs lint, the package tests and the build
 packages/newspaper-image/
   package.json            version, description, keywords, homepage, repository (url git+https://github.com/jnaO/newspaper-image.git, directory packages/newspaper-image; it must match the repo that builds a provenance publish), sideEffects false; scripts prepack (cp ../../README.md ../../LICENSE .) and prepublishOnly (pnpm -w lint && pnpm test && pnpm build); files ["dist"], and npm packs the copied README and LICENSE as well; exports "." → dist/index (React entry), "./core" → dist/core/index (framework-free); react is an optional peer; devDependencies react, react-dom (19.3.1), @types/react, @types/react-dom (19.3.0), jsdom
   tsconfig.json           tsc src → dist with declarations (jsx react-jsx); *.test.ts and *.test.tsx excluded
@@ -86,9 +86,10 @@ Run from the repo root.
 
 1. Bump `version` in `packages/newspaper-image/package.json` in a PR.
 2. Merge it.
-3. Push a `v<version>` tag on that `main` commit. `release.yml` publishes with provenance.
+3. Push a `v<version>` tag on that `main` commit. `release.yml` runs `npm stage publish` through npm trusted publishing (OIDC, no token), which uploads the tarball as a staged release. Nothing goes live yet.
+4. The owner approves the staged release on npmjs.com, or runs `npm stage list newspaper-image` and `npm stage approve <id>` (2FA).
 
-A tag for a version already on npm fails at `npm publish`, so do not tag a version that was published by hand. Do not add `--ignore-scripts` to the publish: it skips the `prepack` that copies the README and LICENSE in.
+The workflow's npm must be 11.5.1 or later; Node 26's bundled npm is. A tag for a version already on npm fails at the stage step, so do not tag a version that was published by hand. Do not add `--ignore-scripts` to the publish: it skips the `prepack` that copies the README and LICENSE in.
 
 Relative imports in `packages/newspaper-image/src` end in `.js` (Biome `useImportExtensions` enforces it there): `tsc` copies specifiers verbatim, and Node's ESM loader does not resolve extensionless ones in `dist`.
 

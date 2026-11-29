@@ -27,7 +27,5 @@ jobs:
             echo "::error::The tag is $GITHUB_REF_NAME, but packages/newspaper-image/package.json says version $version. Tag v$version, or change the version in package.json and merge it first."
             exit 1
           fi
-      - run: npm publish --provenance
+      - run: npm stage publish
         working-directory: packages/newspaper-image
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
