@@ -752,3 +752,10 @@
     border-left: 1px solid var(--rule);
   }
 }
+
+@media (min-width: 64rem) and (min-height: 44rem) {
+  .export > div:first-child {
+    position: sticky;
+    top: var(--bar);
+  }
+}
