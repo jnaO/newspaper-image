@@ -54,6 +54,7 @@ export function Export({
     format === 'json' ? 'settings.json' : 'settings.ts'
   return (
     <section className={styles.section}>
+      <p className={styles.kicker}>Your settings</p>
       <h2>Use these settings</h2>
       <p>
         Save this as {file} next to your component, then

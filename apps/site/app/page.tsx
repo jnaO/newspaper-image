@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { Masthead } from './_tool/Masthead'
 import { SettingsTool } from './_tool/SettingsTool'
 import { KeysHint, TopBar } from './_tool/TopBar'
 import styles from './_tool/tool.module.css'
@@ -28,7 +29,7 @@ export default function Page() {
       />
       <TopBar />
       <KeysHint />
-      <SettingsTool>
+      <SettingsTool masthead={<Masthead />}>
         <Usage />
       </SettingsTool>
     </main>

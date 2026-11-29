@@ -55,8 +55,10 @@ function hasWebGl2() {
 }
 
 export function SettingsTool({
+  masthead,
   children
 }: {
+  masthead?: ReactNode
   children?: ReactNode
 }) {
   const [webgl, setWebgl] = useState(true)
@@ -233,6 +235,7 @@ export function SettingsTool({
       className={styles.paper}
       style={colours as CSSProperties}
     >
+      {masthead}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: a drop target for image files */}
       <section
         className={styles.preview}
