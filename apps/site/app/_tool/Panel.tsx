@@ -1,8 +1,12 @@
 import type { PrintSettings } from 'newspaper-image/core'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import { PRESETS } from '../presets'
-import { CONTROLS, type Control } from './controls'
+import {
+  CONTROLS,
+  type Control,
+  fillPercent
+} from './controls'
 import styles from './tool.module.css'
 
 interface PanelProps {
@@ -61,6 +65,11 @@ function PageRange({
         max={max}
         step={step}
         value={value}
+        style={
+          {
+            '--fill': fillPercent(value, min, max)
+          } as CSSProperties
+        }
         onChange={(e) => onChange(e.target.valueAsNumber)}
       />
       <output>{value}</output>
@@ -126,6 +135,15 @@ function Field({
           max={control.max}
           step={control.step}
           value={Number(value)}
+          style={
+            {
+              '--fill': fillPercent(
+                Number(value),
+                control.min,
+                control.max
+              )
+            } as CSSProperties
+          }
           onChange={(e) =>
             onChange(control.key, e.target.valueAsNumber)
           }
@@ -159,95 +177,108 @@ export function Panel({
       aria-label="Print settings"
       data-panel=""
     >
-      <div className={styles.buttons}>
-        <button type="button" onClick={onReveal}>
-          ▶ Reveal
-        </button>
-        <button type="button" onClick={onLeave}>
-          ◀ Leave
-        </button>
-        <button
-          type="button"
-          className={scrub ? styles.on : ''}
-          aria-pressed={scrub}
-          onClick={onScrub}
+      <div className={styles.panelBody}>
+        <div className={styles.actions}>
+          <div className={styles.buttons}>
+            <button type="button" onClick={onReveal}>
+              ▶ Reveal
+            </button>
+            <button type="button" onClick={onLeave}>
+              ◀ Leave
+            </button>
+            <button
+              type="button"
+              className={scrub ? styles.on : ''}
+              aria-pressed={scrub}
+              onClick={onScrub}
+            >
+              Scrub
+            </button>
+            <button type="button" onClick={onPrintIn}>
+              Print in
+            </button>
+            <button type="button" onClick={onCopy}>
+              Copy settings
+            </button>
+          </div>
+          <div className={styles.readout}>{readout}</div>
+        </div>
+        <div
+          className={`${styles.buttons} ${styles.presets}`}
         >
-          Scrub
-        </button>
-        <button type="button" onClick={onPrintIn}>
-          Print in
-        </button>
-        <button type="button" onClick={onCopy}>
-          Copy settings
-        </button>
-      </div>
-      <div className={styles.readout}>{readout}</div>
-      <div className={styles.buttons}>
-        {Object.keys(PRESETS).map((name) => (
-          <button
-            key={name}
-            type="button"
-            onClick={() => onPreset(name)}
-          >
-            {name}
+          {Object.keys(PRESETS).map((name) => (
+            <button
+              key={name}
+              type="button"
+              onClick={() => onPreset(name)}
+            >
+              {name}
+            </button>
+          ))}
+          <button type="button" onClick={onReset}>
+            Reset
           </button>
-        ))}
-        <button type="button" onClick={onReset}>
-          Reset
-        </button>
-      </div>
-      {children}
-      {CONTROLS.map((group) => (
-        <section key={group.heading}>
-          <h2>{group.heading}</h2>
-          {group.controls.map((control) => {
-            const value = settings[control.key]
-            return (
-              <div
-                key={control.key}
-                className={`${styles.row} ${control.kind === 'check' ? styles.check : ''}`}
-              >
-                <label htmlFor={`control-${control.key}`}>
-                  {control.label}
-                  <small>{control.key}</small>
-                </label>
-                <Field
-                  control={control}
-                  value={value}
-                  onChange={onChange}
+        </div>
+        <div className={styles.groups}>
+          {children}
+          {CONTROLS.map((group) => (
+            <section
+              key={group.heading}
+              data-group={group.heading.toLowerCase()}
+            >
+              <h2>{group.heading}</h2>
+              {group.controls.map((control) => {
+                const value = settings[control.key]
+                return (
+                  <div
+                    key={control.key}
+                    className={`${styles.row} ${control.kind === 'check' ? styles.check : ''}`}
+                  >
+                    <label
+                      htmlFor={`control-${control.key}`}
+                    >
+                      {control.label}
+                      <small>{control.key}</small>
+                    </label>
+                    <Field
+                      control={control}
+                      value={value}
+                      onChange={onChange}
+                    />
+                    {control.kind === 'range' ? (
+                      <output>{String(value)}</output>
+                    ) : null}
+                  </div>
+                )
+              })}
+              {group.heading === 'Reveal' ? (
+                <PageRange
+                  id="control-speed"
+                  label="Slow-mo ×"
+                  note="preview only"
+                  min={1}
+                  max={8}
+                  step={0.5}
+                  value={speed}
+                  onChange={onSpeed}
                 />
-                {control.kind === 'range' ? (
-                  <output>{String(value)}</output>
-                ) : null}
-              </div>
-            )
-          })}
-          {group.heading === 'Reveal' ? (
-            <PageRange
-              id="control-speed"
-              label="Slow-mo ×"
-              note="preview only"
-              min={1}
-              max={8}
-              step={0.5}
-              value={speed}
-              onChange={onSpeed}
-            />
-          ) : null}
-          {group.heading === 'Fade' ? (
-            <PageRange
-              id="control-fade"
-              label="Fade to photo"
-              note="fade"
-              min={0}
-              max={1}
-              step={0.01}
-              value={fade}
-              onChange={onFade}
-            />
-          ) : null}
-        </section>
-      ))}
+              ) : null}
+              {group.heading === 'Fade' ? (
+                <PageRange
+                  id="control-fade"
+                  label="Fade to photo"
+                  note="fade"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={fade}
+                  onChange={onFade}
+                />
+              ) : null}
+            </section>
+          ))}
+        </div>
+      </div>
     </aside>
   )
 }

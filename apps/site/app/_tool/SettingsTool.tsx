@@ -8,8 +8,10 @@ import {
   totalMs
 } from 'newspaper-image/core'
 import {
+  type CSSProperties,
   type DragEvent,
   type PointerEvent,
+  type ReactNode,
   useCallback,
   useEffect,
   useRef,
@@ -20,8 +22,9 @@ import { PRESETS } from '../presets'
 import { COPY_FAILED, copyText } from './clipboard'
 import { applyPreset } from './controls'
 import { Export } from './Export'
-import { exportJson } from './exportCode'
+import { type ExportFormat, exportJson } from './exportCode'
 import { isImageFile, localImageUrl } from './images'
+import { LeadCaption } from './LeadCaption'
 import { Panel } from './Panel'
 import {
   isLocal,
@@ -31,7 +34,9 @@ import {
   sampleSrc,
   type Which
 } from './Photos'
+import { pageColours } from './pageColours'
 import { keyAction, revealAt } from './playback'
+import { PrintContext } from './printContext'
 import { readStored, STORE_KEY } from './stored'
 import styles from './tool.module.css'
 
@@ -51,7 +56,33 @@ function hasWebGl2() {
   return true
 }
 
-export function SettingsTool() {
+// Matches tool.module.css's two-page spread, where each page scrolls
+// on its own.
+const SPREAD = '(min-width: 150rem)'
+
+function useSpread() {
+  const [spread, setSpread] = useState(false)
+  useEffect(() => {
+    const query = matchMedia(SPREAD)
+    const sync = () => setSpread(query.matches)
+    sync()
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
+  }, [])
+  return spread
+}
+
+export function SettingsTool({
+  masthead,
+  folio,
+  usage,
+  children
+}: {
+  masthead?: ReactNode
+  folio?: ReactNode
+  usage?: Record<ExportFormat, ReactNode>
+  children?: ReactNode
+}) {
   const [webgl, setWebgl] = useState(true)
   useEffect(() => setWebgl(hasWebGl2()), [])
 
@@ -190,15 +221,23 @@ export function SettingsTool() {
   }, [play])
 
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
-    if (
-      !scrub ||
-      (e.target as Element).closest('[data-panel]')
-    )
-      return
+    if (!scrub) return
     stop()
     const box = e.currentTarget.getBoundingClientRect()
     setReveal(clamp01((e.clientX - box.left) / box.width))
   }
+
+  const spread = useSpread()
+  const colours = pageColours(settings)
+  const paper = colours['--paper']
+  useEffect(() => {
+    const root = document.documentElement.style
+    const previous = root.backgroundColor
+    root.backgroundColor = paper
+    return () => {
+      root.backgroundColor = previous
+    }
+  }, [paper])
 
   const src = sampleSrc(photo) ?? ''
   const fromSrc = sampleSrc(from)
@@ -211,103 +250,147 @@ export function SettingsTool() {
     `t = ${Math.round(reveal * total)} / ${Math.round(total)} ms`
 
   return (
-    <>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: a drop target for image files */}
-      <section
-        className={styles.preview}
-        onPointerMove={onPointerMove}
-        onDragOver={onDragOver}
-        onDragLeave={onDragLeave}
-        onDrop={onDrop}
-      >
-        <NewspaperImage
-          key={`${src}|${fromSrc}|${printKey}`}
-          className={styles.print}
-          src={src}
-          fromSrc={fromSrc}
-          alt={alt}
-          onError={() => setNotice(CANT_SHOW)}
-          position={[0, 0.5]}
-          settings={settings}
-          reveal={reveal}
-          fade={fade}
-          printIn={printIn}
-        />
-        <p className={styles.hint}>
-          H hides the panel · Space replays · S scrubs
-        </p>
-        <Panel
-          settings={settings}
-          hidden={panelHidden}
-          onChange={(key, value) =>
-            update({ ...settings, [key]: value })
-          }
-          onPreset={(name) => {
-            const next = applyPreset(
-              settings,
-              PRESETS[name]
-            )
-            update(next)
-            play(1, next)
-          }}
-          onReset={() => {
-            const next = { ...DEFAULT_SETTINGS }
-            update(next)
-            play(1, next)
-          }}
-          speed={speed}
-          onSpeed={(v) => {
-            setCopied(null)
-            setSpeed(v)
-          }}
-          fade={fade}
-          onFade={(v) => {
-            setCopied(null)
-            setFade(v)
-          }}
-          scrub={scrub}
-          readout={readout}
-          onReveal={() => play(1)}
-          onLeave={() => play(-1)}
-          onScrub={() => {
-            setCopied(null)
-            setScrub((on) => !on)
-          }}
-          onCopy={async () =>
-            setCopied(
-              (await copyText(exportJson(settings)))
-                ? 'Settings copied'
-                : COPY_FAILED
-            )
-          }
-          onPrintIn={() => {
-            setCopied(null)
-            setPrintIn(true)
-            setPrintKey((k) => k + 1)
-          }}
+    <div
+      className={styles.paper}
+      style={colours as CSSProperties}
+    >
+      <PrintContext value={settings}>
+        {/* biome-ignore lint/a11y/useSemanticElements: a <section> here breaks check-tool.cjs, which takes the preview as the first `main section` */}
+        <div
+          className={styles.front}
+          role="region"
+          aria-label="Front page"
+          tabIndex={spread ? 0 : undefined}
         >
-          <Photos
-            photo={photo}
-            from={from}
-            onChoose={choose}
-            onFile={chooseFile}
-          />
-        </Panel>
-        {dragging ? (
-          <p className={styles.drop}>{DROP_HINT}</p>
-        ) : null}
-        {notice ? (
-          <p role="status" className={styles.notice}>
-            {notice}
-          </p>
-        ) : null}
-        {webgl ? null : (
-          <p role="alert" className={styles.alert}>
-            {WEBGL_MESSAGE}
-          </p>
-        )}
-      </section>
-      <Export settings={settings} />
-    </>
+          {masthead}
+          <div className={styles.pageBody}>
+            <div
+              className={`${styles.band} ${panelHidden ? styles.bandWide : ''}`}
+            >
+              <figure className={styles.lead}>
+                {/* biome-ignore lint/a11y/noStaticElementInteractions: a drop target for image files */}
+                <section
+                  className={styles.preview}
+                  onPointerMove={onPointerMove}
+                  onDragOver={onDragOver}
+                  onDragLeave={onDragLeave}
+                  onDrop={onDrop}
+                >
+                  <NewspaperImage
+                    key={`${src}|${fromSrc}|${printKey}`}
+                    className={styles.print}
+                    src={src}
+                    fromSrc={fromSrc}
+                    alt={alt}
+                    onError={() => setNotice(CANT_SHOW)}
+                    position={[0, 0.5]}
+                    settings={settings}
+                    reveal={reveal}
+                    fade={fade}
+                    printIn={printIn}
+                  />
+                  {dragging ? (
+                    <p className={styles.drop}>
+                      {DROP_HINT}
+                    </p>
+                  ) : null}
+                  {notice ? (
+                    <p
+                      role="status"
+                      className={styles.notice}
+                    >
+                      {notice}
+                    </p>
+                  ) : null}
+                  {webgl ? null : (
+                    <p
+                      role="alert"
+                      className={styles.alert}
+                    >
+                      {WEBGL_MESSAGE}
+                    </p>
+                  )}
+                </section>
+                <LeadCaption
+                  credit={!isLocal(photo)}
+                  place={
+                    SAMPLES.find((s) => s.id === photo)
+                      ?.caption
+                  }
+                />
+              </figure>
+              <Panel
+                settings={settings}
+                hidden={panelHidden}
+                onChange={(key, value) =>
+                  update({ ...settings, [key]: value })
+                }
+                onPreset={(name) => {
+                  const next = applyPreset(
+                    settings,
+                    PRESETS[name]
+                  )
+                  update(next)
+                  play(1, next)
+                }}
+                onReset={() => {
+                  const next = { ...DEFAULT_SETTINGS }
+                  update(next)
+                  play(1, next)
+                }}
+                speed={speed}
+                onSpeed={(v) => {
+                  setCopied(null)
+                  setSpeed(v)
+                }}
+                fade={fade}
+                onFade={(v) => {
+                  setCopied(null)
+                  setFade(v)
+                }}
+                scrub={scrub}
+                readout={readout}
+                onReveal={() => play(1)}
+                onLeave={() => play(-1)}
+                onScrub={() => {
+                  setCopied(null)
+                  setScrub((on) => !on)
+                }}
+                onCopy={async () =>
+                  setCopied(
+                    (await copyText(exportJson(settings)))
+                      ? 'Settings copied'
+                      : COPY_FAILED
+                  )
+                }
+                onPrintIn={() => {
+                  setCopied(null)
+                  setPrintIn(true)
+                  setPrintKey((k) => k + 1)
+                }}
+              >
+                <Photos
+                  photo={photo}
+                  from={from}
+                  onChoose={choose}
+                  onFile={chooseFile}
+                />
+              </Panel>
+            </div>
+            <Export settings={settings} usage={usage} />
+          </div>
+        </div>
+        {/* biome-ignore lint/a11y/useSemanticElements: a <section> here breaks check-tool.cjs, which takes the preview as the first `main section` */}
+        <div
+          className={styles.back}
+          role="region"
+          aria-label="Second page"
+          tabIndex={spread ? 0 : undefined}
+        >
+          {folio}
+          <div className={styles.pageBody}>{children}</div>
+        </div>
+      </PrintContext>
+    </div>
   )
 }

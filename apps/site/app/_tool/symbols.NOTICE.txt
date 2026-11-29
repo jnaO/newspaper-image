@@ -1,0 +1,11 @@
+symbols.woff2 is a subset of "Symbols Nerd Font" from the Nerd Fonts
+project (https://github.com/ryanoasis/nerd-fonts, NerdFontsSymbolsOnly
+release), holding two glyphs:
+
+  U+F09B  nf-fa-github  (Font Awesome, CC BY 4.0)
+  U+E71E  nf-dev-npm    (Devicons, MIT)
+
+Nerd Fonts is MIT licensed, Copyright (c) 2014 Ryan L McIntyre.
+Font Awesome is Copyright Fonticons, Inc.; its icons are licensed
+under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Devicons is licensed under MIT (https://github.com/vorillaz/devicons).

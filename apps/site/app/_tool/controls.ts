@@ -145,3 +145,17 @@ export const applyPreset = (
   current: PrintSettings,
   preset: Partial<PrintSettings>
 ): PrintSettings => ({ ...current, ...preset })
+
+// A range input's value as a CSS percentage of its range, clamped;
+// tool.module.css paints the slider's ink fill up to it (--fill).
+export function fillPercent(
+  value: number,
+  min: number,
+  max: number
+) {
+  const t = Math.min(
+    Math.max((value - min) / (max - min), 0),
+    1
+  )
+  return `${Math.round(t * 1000) / 10}%`
+}

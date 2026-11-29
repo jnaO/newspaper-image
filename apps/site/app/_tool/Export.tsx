@@ -1,6 +1,7 @@
 import type { PrintSettings } from 'newspaper-image/core'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 
+import { Art } from './Art'
 import { COPY_FAILED, copyText } from './clipboard'
 import {
   type ExportFormat,
@@ -15,15 +16,19 @@ const FORMATS: { id: ExportFormat; label: string }[] = [
   { id: 'ts', label: 'TypeScript' }
 ]
 
-function CodeBlock({ code }: { code: string }) {
+function CodeBlock({
+  code,
+  shown
+}: {
+  code: string
+  shown?: ReactNode
+}) {
   const [state, setState] = useState<
     'idle' | 'ok' | 'failed'
   >('idle')
   return (
     <div className={styles.code}>
-      <pre>
-        <code>{code}</code>
-      </pre>
+      <pre>{shown ?? <code>{code}</code>}</pre>
       <button
         type="button"
         onClick={async () =>
@@ -40,10 +45,13 @@ function CodeBlock({ code }: { code: string }) {
   )
 }
 
+// usage: the usage snippet per format, highlighted on the server.
 export function Export({
-  settings
+  settings,
+  usage
 }: {
   settings: PrintSettings
+  usage?: Record<ExportFormat, ReactNode>
 }) {
   const [format, setFormat] = useState<ExportFormat>('json')
   const code =
@@ -53,31 +61,41 @@ export function Export({
   const file =
     format === 'json' ? 'settings.json' : 'settings.ts'
   return (
-    <section className={styles.section}>
-      <h2>Use these settings</h2>
-      <p>
-        Save this as {file} next to your component, then
-        pass it as the settings prop.
-      </p>
-      <div className={styles.formats}>
-        {FORMATS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            aria-pressed={format === f.id}
-            className={format === f.id ? styles.on : ''}
-            onClick={() => setFormat(f.id)}
-          >
-            {f.label}
-          </button>
-        ))}
+    <section
+      className={`${styles.section} ${styles.export}`}
+    >
+      <div>
+        <p className={styles.kicker}>Your settings</p>
+        <h2>Use these settings</h2>
+        <p>
+          File this as {file} beside your component, then
+          hand it to the settings prop. That is all it
+          takes.
+        </p>
+        <Art sample="bg" />
       </div>
-      <CodeBlock key={`settings-${format}`} code={code} />
-      <h3>Then print a photo with them</h3>
-      <CodeBlock
-        key={`usage-${format}`}
-        code={usageSnippet(format)}
-      />
+      <div>
+        <div className={styles.formats}>
+          {FORMATS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={format === f.id}
+              className={format === f.id ? styles.on : ''}
+              onClick={() => setFormat(f.id)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <CodeBlock key={`settings-${format}`} code={code} />
+        <h3>Then put a photograph to press with them</h3>
+        <CodeBlock
+          key={`usage-${format}`}
+          code={usageSnippet(format)}
+          shown={usage?.[format]}
+        />
+      </div>
     </section>
   )
 }

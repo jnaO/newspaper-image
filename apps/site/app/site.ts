@@ -3,6 +3,12 @@ export const REPO_URL =
   'https://github.com/jnaO/newspaper-image'
 export const NPM_URL =
   'https://www.npmjs.com/package/newspaper-image'
+export const AUTHOR_URL = 'https://jnao.se'
+
+// The copyright holder in LICENSE, who holds the sample photos
+// (public/samples/NOTICE.txt).
+export const PHOTO_HOLDER = 'Jan'
+export const PHOTO_CREDIT = `Photograph © ${PHOTO_HOLDER}`
 
 export const TITLE = 'newspaper-image: settings tool'
 export const DESCRIPTION =
@@ -26,7 +32,7 @@ export const SOFTWARE_LD = {
   author: {
     '@type': 'Person',
     name: 'Jan',
-    url: 'https://jnao.se'
+    url: AUTHOR_URL
   }
 }
 

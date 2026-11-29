@@ -1,7 +1,12 @@
 import type { Metadata } from 'next'
 
+import { Code } from './_tool/Code'
+import { usageSnippet } from './_tool/exportCode'
+import { Folio, Masthead } from './_tool/Masthead'
 import { SettingsTool } from './_tool/SettingsTool'
+import { TopBar } from './_tool/TopBar'
 import styles from './_tool/tool.module.css'
+import { PAIRING } from './_tool/typography'
 import { Usage } from './_tool/Usage'
 import {
   OPEN_GRAPH,
@@ -16,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <main className={styles.root}>
+    <main className={`${styles.root} ${PAIRING}`}>
       <script
         type="application/ld+json"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: the payload is a constant with < escaped
@@ -24,8 +29,17 @@ export default function Page() {
           __html: serializeLd(SOFTWARE_LD)
         }}
       />
-      <SettingsTool />
-      <Usage />
+      <TopBar />
+      <SettingsTool
+        masthead={<Masthead />}
+        folio={<Folio />}
+        usage={{
+          json: <Code>{usageSnippet('json')}</Code>,
+          ts: <Code>{usageSnippet('ts')}</Code>
+        }}
+      >
+        <Usage />
+      </SettingsTool>
     </main>
   )
 }

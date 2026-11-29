@@ -2,12 +2,20 @@ import { useRef } from 'react'
 
 import styles from './tool.module.css'
 
-export const SAMPLES = [
+// caption: the place a sample shows, set under it wherever it prints.
+export const SAMPLES: {
+  id: string
+  label: string
+  src: string
+  alt: string
+  caption?: string
+}[] = [
   {
     id: 'bg',
     label: 'Landscape',
     src: '/samples/bg.jpg',
-    alt: 'A landscape photo, printed as newsprint'
+    alt: 'The Croix de Marseilleveyre, printed as newsprint',
+    caption: 'Croix de Marseilleveyre'
   },
   {
     id: 'forest',
@@ -111,7 +119,7 @@ export function Photos({
   onFile
 }: PhotosProps) {
   return (
-    <section>
+    <section data-group="photos">
       <h2>Photos</h2>
       <PhotoSelect
         which="photo"

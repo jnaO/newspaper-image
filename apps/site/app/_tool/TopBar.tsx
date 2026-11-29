@@ -1,0 +1,78 @@
+import { AUTHOR_URL, NPM_URL, REPO_URL } from '../site'
+import { MARK_PLATES } from './markPlates'
+import styles from './tool.module.css'
+
+const MARK = 'mark'
+
+const LINKS: {
+  href: string
+  label: string
+  icon: string
+  wide?: boolean
+}[] = [
+  { href: REPO_URL, label: 'GitHub', icon: '\uF09B' },
+  {
+    href: NPM_URL,
+    label: 'npm',
+    icon: '\uE71E',
+    wide: true
+  },
+  { href: AUTHOR_URL, label: 'jnao.se', icon: MARK }
+]
+
+function JnaoMark() {
+  return (
+    <svg
+      className={styles.mark}
+      viewBox="0 0 994 981"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {MARK_PLATES.map(({ d, fill, opacity }) => (
+        <path
+          key={fill}
+          d={d}
+          fill={fill}
+          fillOpacity={opacity}
+        />
+      ))}
+    </svg>
+  )
+}
+
+function Icon({
+  icon,
+  wide
+}: {
+  icon: string
+  wide?: boolean
+}) {
+  if (icon === MARK) return <JnaoMark />
+  return (
+    <span
+      className={
+        wide
+          ? `${styles.icon} ${styles.wordmark}`
+          : styles.icon
+      }
+      aria-hidden="true"
+    >
+      {icon}
+    </span>
+  )
+}
+
+export function TopBar() {
+  return (
+    <header className={styles.topBar}>
+      <nav className={styles.links}>
+        {LINKS.map(({ href, label, icon, wide }) => (
+          <a key={href} href={href}>
+            <Icon icon={icon} wide={wide} />
+            {label}
+          </a>
+        ))}
+      </nav>
+    </header>
+  )
+}

@@ -7,6 +7,7 @@ import {
   applyPreset,
   CONTROLS,
   type Control,
+  fillPercent,
   inRange
 } from './controls'
 
@@ -117,5 +118,19 @@ describe('applyPreset', () => {
     const current = { ...DEFAULT_SETTINGS }
     applyPreset(current, PRESETS['Reference (navy)'])
     expect(current).toEqual(DEFAULT_SETTINGS)
+  })
+})
+
+describe('fillPercent', () => {
+  it('is the value as a percentage of the range', () => {
+    expect(fillPercent(0, 0, 1)).toBe('0%')
+    expect(fillPercent(0.25, 0, 1)).toBe('25%')
+    expect(fillPercent(4.5, 1, 8)).toBe('50%')
+    expect(fillPercent(8, 1, 8)).toBe('100%')
+  })
+
+  it('clamps values outside the range', () => {
+    expect(fillPercent(-1, 0, 1)).toBe('0%')
+    expect(fillPercent(2, 0, 1)).toBe('100%')
   })
 })
