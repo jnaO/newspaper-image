@@ -90,7 +90,6 @@
 }
 
 .panel {
-  --accent: orange;
   container-type: inline-size;
   align-self: stretch;
   box-sizing: border-box;
@@ -143,8 +142,50 @@
 }
 
 .row input[type="range"] {
+  --track: color-mix(in srgb, var(--ink) 18%, var(--paper));
   width: 100%;
-  accent-color: var(--accent);
+  height: 14px;
+  margin: 0;
+  background: transparent;
+  accent-color: var(--ink);
+  appearance: none;
+}
+
+.row input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    var(--ink) var(--fill, 0%),
+    var(--track) var(--fill, 0%)
+  );
+}
+
+.row input[type="range"]::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  appearance: none;
+}
+
+.row input[type="range"]::-moz-range-track {
+  height: 2px;
+  background: var(--track);
+}
+
+.row input[type="range"]::-moz-range-progress {
+  height: 2px;
+  background: var(--ink);
+}
+
+.row input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
 }
 
 .row input[type="color"] {
@@ -167,7 +208,7 @@
 
 .check input {
   justify-self: start;
-  accent-color: var(--accent);
+  accent-color: var(--ink);
 }
 
 .buttons {
@@ -193,9 +234,9 @@
 }
 
 .buttons button.on {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #000;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .readout {
@@ -419,9 +460,9 @@
 }
 
 .formats button.on {
-  border-color: orange;
-  background: orange;
-  color: #000;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .code pre {

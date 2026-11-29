@@ -1,8 +1,12 @@
 import type { PrintSettings } from 'newspaper-image/core'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import { PRESETS } from '../presets'
-import { CONTROLS, type Control } from './controls'
+import {
+  CONTROLS,
+  type Control,
+  fillPercent
+} from './controls'
 import styles from './tool.module.css'
 
 interface PanelProps {
@@ -61,6 +65,11 @@ function PageRange({
         max={max}
         step={step}
         value={value}
+        style={
+          {
+            '--fill': fillPercent(value, min, max)
+          } as CSSProperties
+        }
         onChange={(e) => onChange(e.target.valueAsNumber)}
       />
       <output>{value}</output>
@@ -126,6 +135,15 @@ function Field({
           max={control.max}
           step={control.step}
           value={Number(value)}
+          style={
+            {
+              '--fill': fillPercent(
+                Number(value),
+                control.min,
+                control.max
+              )
+            } as CSSProperties
+          }
           onChange={(e) =>
             onChange(control.key, e.target.valueAsNumber)
           }
