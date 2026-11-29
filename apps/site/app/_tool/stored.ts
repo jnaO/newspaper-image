@@ -21,11 +21,7 @@ export function readStored(
   } catch {
     return settings as unknown as PrintSettings
   }
-  if (
-    typeof parsed === 'object' &&
-    parsed !== null &&
-    !Array.isArray(parsed)
-  ) {
+  if (typeof parsed === 'object' && parsed !== null) {
     const stored = parsed as Record<string, unknown>
     for (const control of allControls()) {
       if (inRange(control, stored[control.key])) {

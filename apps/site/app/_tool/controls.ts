@@ -135,7 +135,6 @@ export function inRange(
     case 'range':
       return (
         typeof value === 'number' &&
-        Number.isFinite(value) &&
         value >= control.min &&
         value <= control.max
       )
