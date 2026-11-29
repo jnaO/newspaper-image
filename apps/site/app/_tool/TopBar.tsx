@@ -75,7 +75,7 @@ function Icon({
 }
 
 // Rendered by TopBar and by Folio (Masthead.tsx); tool.module.css shows one of the two per layout.
-// With notes, each link is an index entry: the link, a dotted leader and its note.
+// With notes, each link is an entry: the link, then its note.
 export function SiteLinks({
   className,
   notes = false
@@ -96,10 +96,6 @@ export function SiteLinks({
         return (
           <p key={href} className={styles.entry}>
             {link}
-            <span
-              className={styles.leader}
-              aria-hidden="true"
-            />
             <span className={styles.entryNote}>{note}</span>
           </p>
         )
