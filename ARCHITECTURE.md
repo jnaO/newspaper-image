@@ -59,6 +59,7 @@ apps/site/                Next.js check page (package name `site`, private); imp
   app/siteArt.ts          copy of jnaose print.ts paintArt/artTop/pickArt/FADE/RESERVE_REM/LANDSCAPE/PORTRAIT at 5e8a66b, with /samples paths
   public/samples/         bg.jpg, forest.jpg, fireweed.jpg: the owner's photographs, all rights reserved, NOT covered by the MIT licence (NOTICE.txt)
   vitest.config.ts        Node environment, app/**/*.test.ts
+  scripts/check-tool.cjs  the owner's Playwright check of / (#39): `node check-tool.cjs <base URL> <outDir>` against `next start`, with playwright resolved through NODE_PATH; prints PASS/FAIL per check. Not run by CI
   AGENTS.md               written by `next dev`
 ```
 
