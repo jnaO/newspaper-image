@@ -1,12 +1,15 @@
+import { readFileSync } from 'node:fs'
+
 import { DEFAULT_SETTINGS } from 'newspaper-image/core'
 import { describe, expect, it } from 'vitest'
 
 import { PRESETS } from '../presets'
 import {
   contrast,
+  darkColours,
   darkSource,
   pageColours,
-  themeColours
+  themeVariables
 } from './pageColours'
 
 const colours = (ink: string, paper: string) =>
@@ -79,6 +82,12 @@ describe('pageColours', () => {
   it('uses the ink itself as dim when a mix would be unreadable', () => {
     const c = colours('#1c2756', '#a7b4e4')
     expect(c['--ink-dim']).toBe('#1c2756')
+  })
+
+  it('draws the range track 18% of the way from the paper to the ink', () => {
+    expect(colours('#000000', '#ffffff')['--track']).toBe(
+      '#d1d1d1'
+    )
   })
 
   it('draws the rule as a light mix of the ink', () => {
@@ -200,12 +209,18 @@ describe('darkSource', () => {
     )
   })
 
-  it('keeps the black paper of Light dots', () => {
-    const light = PRESETS['Current site effect']
-    expect(dark(light)['--paper']).toBe('#000000')
-    expect(dark(light)['--ink']).toBe(
-      DEFAULT_SETTINGS.paper
+  it('calms Light dots like the defaults', () => {
+    const c = dark(PRESETS['Current site effect'])
+    expect(c['--paper']).not.toBe('#000000')
+    expect(contrast(c['--paper'], '#000000')).toBeLessThan(
+      1.2
     )
+    expect(
+      contrast(c['--ink'], c['--paper'])
+    ).toBeGreaterThanOrEqual(9)
+    expect(
+      contrast(c['--ink'], c['--paper'])
+    ).toBeLessThanOrEqual(11)
   })
 
   it('makes the lighter side the text, at 4.5:1 or better', () => {
@@ -286,21 +301,73 @@ describe('dark page colours', () => {
   })
 })
 
-describe('themeColours', () => {
+describe('darkColours', () => {
+  it('is pageColours of darkSource while the text reads', () => {
+    expect(darkColours(DEFAULT_SETTINGS)).toEqual(
+      pageColours(darkSource(DEFAULT_SETTINGS))
+    )
+  })
+
+  it.each([
+    ['#808080', '#6e6e6e'],
+    ['#808080', '#777777'],
+    ['#8a8a8a', '#808080']
+  ])(
+    'keeps light text on the dark paper for ink %s on paper %s',
+    (ink, paper) => {
+      const c = darkColours({ ink, paper })
+      expect(
+        contrast(c['--ink'], '#000000')
+      ).toBeGreaterThan(contrast(c['--paper'], '#000000'))
+    }
+  )
+})
+
+const name = (k: string) => k.slice(2)
+
+describe('themeVariables', () => {
   it.each(SCHEMES)(
-    'pairs the light and dark colours of every variable for %s',
+    'gives the light and dark value of every variable for %s',
     (_, settings) => {
       const s = { ...DEFAULT_SETTINGS, ...settings }
       const light = pageColours(s)
-      const night = pageColours(darkSource(s))
-      const theme = themeColours(s)
-      expect(Object.keys(theme)).toEqual(Object.keys(light))
+      const night = darkColours(s)
+      const vars = themeVariables(s)
+      expect(Object.keys(vars)).toHaveLength(
+        2 * Object.keys(light).length
+      )
       for (const k of Object.keys(
         light
-      ) as (keyof typeof light)[])
-        expect(theme[k]).toBe(
-          `light-dark(${light[k]}, ${night[k]})`
-        )
+      ) as (keyof typeof light)[]) {
+        expect(vars[`--light-${name(k)}`]).toBe(light[k])
+        expect(vars[`--dark-${name(k)}`]).toBe(night[k])
+      }
     }
   )
+})
+
+describe('tool.module.css page variables', () => {
+  const css = readFileSync(
+    new URL('./tool.module.css', import.meta.url),
+    'utf8'
+  )
+  const flat = css.replace(/\s+/g, '')
+  const at = '@supports(color:light-dark(#000,#fff))'
+  const supports = flat.slice(flat.indexOf(at))
+  const keys = Object.keys(pageColours(DEFAULT_SETTINGS))
+
+  it('maps every variable to its light value', () => {
+    for (const k of keys)
+      expect(css).toContain(
+        `${k}: var(--light-${name(k)});`
+      )
+  })
+
+  it('maps every variable to light-dark() where it is supported', () => {
+    expect(flat).toContain(at)
+    for (const k of keys)
+      expect(supports).toContain(
+        `${k}:light-dark(var(--light-${name(k)}),var(--dark-${name(k)}));`
+      )
+  })
 })

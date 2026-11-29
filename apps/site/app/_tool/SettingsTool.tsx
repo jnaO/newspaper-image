@@ -34,7 +34,7 @@ import {
   sampleSrc,
   type Which
 } from './Photos'
-import { themeColours } from './pageColours'
+import { themeVariables } from './pageColours'
 import { keyAction, revealAt } from './playback'
 import { PrintContext } from './printContext'
 import { readStored, STORE_KEY } from './stored'
@@ -233,8 +233,9 @@ export function SettingsTool({
   }
 
   const spread = useSpread()
-  const colours = themeColours(settings)
-  const paper = colours['--paper']
+  const colours = themeVariables(settings)
+  const light = colours['--light-paper']
+  const dark = colours['--dark-paper']
   useEffect(() => {
     const root = document.documentElement.style
     const previous = [
@@ -242,11 +243,13 @@ export function SettingsTool({
       root.colorScheme
     ]
     root.colorScheme = 'light dark'
-    root.backgroundColor = paper
+    // An engine without light-dark() ignores the second assignment.
+    root.backgroundColor = light
+    root.backgroundColor = `light-dark(${light}, ${dark})`
     return () => {
       ;[root.backgroundColor, root.colorScheme] = previous
     }
-  }, [paper])
+  }, [light, dark])
 
   const src = sampleSrc(photo) ?? ''
   const fromSrc = sampleSrc(from)

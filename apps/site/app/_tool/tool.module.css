@@ -21,8 +21,53 @@
 .paper {
   --bar: 2.5rem;
   color-scheme: light dark;
+  --paper: var(--light-paper);
+  --ink: var(--light-ink);
+  --ink-dim: var(--light-ink-dim);
+  --rule: var(--light-rule);
+  --track: var(--light-track);
+  --code-bg: var(--light-code-bg);
+  --code-tag: var(--light-code-tag);
+  --code-attr: var(--light-code-attr);
+  --code-string: var(--light-code-string);
   background: var(--paper);
   color: var(--ink);
+}
+
+/* SettingsTool's inline style sets --light-* and --dark-*. */
+@supports (color: light-dark(#000, #fff)) {
+  .paper {
+    --paper: light-dark(
+      var(--light-paper),
+      var(--dark-paper)
+    );
+    --ink: light-dark(var(--light-ink), var(--dark-ink));
+    --ink-dim: light-dark(
+      var(--light-ink-dim),
+      var(--dark-ink-dim)
+    );
+    --rule: light-dark(var(--light-rule), var(--dark-rule));
+    --track: light-dark(
+      var(--light-track),
+      var(--dark-track)
+    );
+    --code-bg: light-dark(
+      var(--light-code-bg),
+      var(--dark-code-bg)
+    );
+    --code-tag: light-dark(
+      var(--light-code-tag),
+      var(--dark-code-tag)
+    );
+    --code-attr: light-dark(
+      var(--light-code-attr),
+      var(--dark-code-attr)
+    );
+    --code-string: light-dark(
+      var(--light-code-string),
+      var(--dark-code-string)
+    );
+  }
 }
 
 .band {
@@ -143,7 +188,6 @@
 }
 
 .row input[type="range"] {
-  --track: color-mix(in srgb, var(--ink) 18%, var(--paper));
   width: 100%;
   height: 14px;
   margin: 0;

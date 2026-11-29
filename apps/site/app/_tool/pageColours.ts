@@ -7,6 +7,7 @@ import {
 const READABLE = 4.5
 const DIM = 0.3
 const RULE = 0.8
+const TRACK = 0.18
 const CODE_TINT = 0.07
 const HUE_TO_INK = [0.35, 0.5, 0.65, 0.8, 1]
 // The dark theme's tuning. DARK_LIFT: how far the paper moves towards
@@ -29,6 +30,7 @@ export interface PageColours {
   '--ink': string
   '--ink-dim': string
   '--rule': string
+  '--track': string
   '--code-bg': string
   '--code-tag': string
   '--code-attr': string
@@ -74,18 +76,29 @@ const grey = (hex: string) => {
   return mix('#000000', '#ffffff', c)
 }
 
+// The lighter of DEFAULT_SETTINGS.ink and .paper.
+const lighterDefault = () =>
+  [DEFAULT_SETTINGS.ink, DEFAULT_SETTINGS.paper].sort(
+    (a, b) => luminance(b) - luminance(a)
+  )[0]
+
 // The dark theme's paper and text: the lower-luminance of the
-// settings' paper and ink is the paper, the other the text. Each
+// settings' paper and ink is the paper, the other the text, or
+// lighterDefault() when the other reads under 4.5:1 on the paper. Each
 // softening step applies only while the text stays at 4.5:1 or better
 // on the paper.
 export function darkSource(
   settings: Pick<PrintSettings, 'ink' | 'paper'>
 ): Pick<PrintSettings, 'ink' | 'paper'> {
-  const [dark, raw] = (
+  const [dark, lighter] = (
     luminance(settings.paper) <= luminance(settings.ink)
       ? [settings.paper, settings.ink]
       : [settings.ink, settings.paper]
   ).map((c) => c.toLowerCase())
+  const raw =
+    contrast(lighter, dark) >= READABLE
+      ? lighter
+      : lighterDefault()
   const lifted = mix(dark, raw, DARK_LIFT)
   const paper =
     contrast(raw, lifted) >= READABLE ? lifted : dark
@@ -107,16 +120,20 @@ export function darkSource(
 
 // The page's paper and ink CSS variables for the panel's settings.
 // paperOpacity is not read.
+// fallback, when given, is the ink whenever settings.ink reads under
+// 4.5:1 on the paper.
 export function pageColours(
-  settings: Pick<PrintSettings, 'ink' | 'paper'>
+  settings: Pick<PrintSettings, 'ink' | 'paper'>,
+  fallback?: string
 ): PageColours {
   const paper = settings.paper.toLowerCase()
   const ink =
     contrast(settings.ink, paper) >= READABLE
       ? settings.ink.toLowerCase()
-      : [DEFAULT_SETTINGS.ink, DEFAULT_SETTINGS.paper].sort(
+      : (fallback ??
+        [DEFAULT_SETTINGS.ink, DEFAULT_SETTINGS.paper].sort(
           (a, b) => contrast(b, paper) - contrast(a, paper)
-        )[0]
+        )[0])
   const dim = mix(ink, paper, DIM)
   const tint = mix(paper, ink, CODE_TINT)
   const codeBg =
@@ -133,6 +150,7 @@ export function pageColours(
     '--ink-dim':
       contrast(dim, paper) >= READABLE ? dim : ink,
     '--rule': mix(ink, paper, RULE),
+    '--track': mix(paper, ink, TRACK),
     '--code-bg': codeBg,
     '--code-tag': token(PLATES['--code-tag']),
     '--code-attr': token(PLATES['--code-attr']),
@@ -140,18 +158,31 @@ export function pageColours(
   }
 }
 
-// Every page variable as light-dark(light, dark): the light value is
-// pageColours(settings), the dark one pageColours(darkSource(settings)).
-// It resolves against the color-scheme of the element using it.
-export function themeColours(
+// The dark theme's page variables: pageColours(darkSource(settings)),
+// with the lighter of DEFAULT_SETTINGS.ink and .paper as the fallback
+// ink.
+export function darkColours(
   settings: Pick<PrintSettings, 'ink' | 'paper'>
 ): PageColours {
-  const light = pageColours(settings)
-  const dark = pageColours(darkSource(settings))
+  return pageColours(darkSource(settings), lighterDefault())
+}
+
+// Every page variable as --light-<name> (pageColours) and
+// --dark-<name> (darkColours). tool.module.css's .paper maps them onto
+// the page variables.
+export function themeVariables(
+  settings: Pick<PrintSettings, 'ink' | 'paper'>
+): Record<string, string> {
+  const pairs = [
+    ['light', pageColours(settings)],
+    ['dark', darkColours(settings)]
+  ] as const
   return Object.fromEntries(
-    Object.entries(light).map(([k, v]) => [
-      k,
-      `light-dark(${v}, ${dark[k as keyof PageColours]})`
-    ])
-  ) as unknown as PageColours
+    pairs.flatMap(([theme, colours]) =>
+      Object.entries(colours).map(([k, v]) => [
+        `--${theme}-${k.slice(2)}`,
+        v
+      ])
+    )
+  )
 }
