@@ -71,6 +71,7 @@ const read = (file: string) =>
     'utf8'
   ).replace(/\/\*[\s\S]*?\*\//g, '')
 const css = read('./tool.module.css')
+const globals = read('../globals.css')
 const flat = css
   .replace(/\s+/g, ' ')
   .replace(/\( /g, '(')
@@ -168,11 +169,21 @@ describe('TopBar glass', () => {
       value(declarations('.links'), 'background')
     ).toBeUndefined()
     const ancestors = [
-      '.root',
-      '.paper',
-      '.topBar',
-      '.links'
-    ].map((selector) => [selector, declarations(selector)])
+      ...[
+        '.root',
+        '.pairingC',
+        '.paper',
+        '.topBar',
+        '.links'
+      ].map((selector) => [
+        selector,
+        declarations(selector)
+      ]),
+      ...['html', 'body'].map((selector) => [
+        selector,
+        declarations(selector, globals)
+      ])
+    ]
     for (const [selector, body] of ancestors)
       for (const property of [
         'backdrop-filter',
