@@ -1,0 +1,13 @@
+symbols.woff2 is a subset of "Symbols Nerd Font" from the Nerd Fonts
+project (https://github.com/ryanoasis/nerd-fonts, NerdFontsSymbolsOnly
+release), holding three glyphs:
+
+  U+F09B  nf-fa-github  (Font Awesome, CC BY 4.0)
+  U+F0AC  nf-fa-globe   (Font Awesome, CC BY 4.0)
+  U+F06F4 nf-md-npm     (Material Design Icons, Apache 2.0)
+
+Nerd Fonts is MIT licensed, Copyright (c) 2014 Ryan L McIntyre.
+Font Awesome is Copyright Fonticons, Inc.; its icons are licensed
+under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Material Design Icons (Pictogrammers) glyphs are licensed under
+Apache 2.0 (https://github.com/Templarian/MaterialDesign).
