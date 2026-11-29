@@ -55,7 +55,7 @@ export function contrast(a: string, b: string) {
 }
 
 // a moved towards b by t (0 to 1) in sRGB, as #rrggbb.
-const mix = (a: string, b: string, t: number) => {
+export const mix = (a: string, b: string, t: number) => {
   const [ca, cb] = [hexToRgb(a), hexToRgb(b)]
   return `#${ca
     .map((c, i) =>

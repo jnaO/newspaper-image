@@ -1,9 +1,16 @@
 import { readFileSync } from 'node:fs'
+import { DEFAULT_SETTINGS } from 'newspaper-image/core'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { AUTHOR_URL, NPM_URL, REPO_URL } from '../site'
+import {
+  contrast,
+  darkColours,
+  mix,
+  pageColours
+} from './pageColours'
 import { TopBar } from './TopBar'
 import { Usage } from './Usage'
 
@@ -58,13 +65,22 @@ describe('Usage footer', () => {
   })
 })
 
-const css = readFileSync(
-  new URL('./tool.module.css', import.meta.url),
-  'utf8'
-).replace(/\/\*[\s\S]*?\*\//g, '')
+const read = (file: string) =>
+  readFileSync(
+    new URL(file, import.meta.url),
+    'utf8'
+  ).replace(/\/\*[\s\S]*?\*\//g, '')
+const css = read('./tool.module.css')
+const flat = css
+  .replace(/\s+/g, ' ')
+  .replace(/\( /g, '(')
+  .replace(/ \)/g, ')')
+const COLOR_MIX =
+  '@supports (background: color-mix(in srgb, red 50%, transparent))'
+const DARK = '@media (prefers-color-scheme: dark)'
 
-function declarations(selector: string) {
-  return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+function declarations(selector: string, sheet = css) {
+  return [...sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .filter(([, selectors]) =>
       selectors
         .split(',')
@@ -96,12 +112,48 @@ describe('TopBar glass', () => {
     expect(value(glass, '-webkit-backdrop-filter')).toBe(
       value(glass, 'backdrop-filter')
     )
-    expect(value(glass, 'background')).toMatch(
-      /^color-mix\(in srgb, var\(--paper\) \d+%, transparent\)$/
-    )
     expect(value(glass, 'inset')).toBe(
       '0 calc(-1 * var(--fillet))'
     )
+  })
+
+  it('tints with color-mix() only where it is supported', () => {
+    expect(value(glass, 'background')).toBe('var(--paper)')
+    const at = flat.indexOf(COLOR_MIX)
+    expect(at).toBeGreaterThan(-1)
+    expect(flat.slice(0, at)).not.toContain(
+      'color-mix(in srgb, var(--paper)'
+    )
+  })
+
+  it('keeps the ink at 4.5:1 on the glass over black and white', () => {
+    const tint = (from: number) =>
+      Number(
+        flat
+          .slice(from)
+          .match(/var\(--paper\) (\d+)%, transparent/)?.[1]
+      ) / 100
+    const themes = [
+      [
+        pageColours(DEFAULT_SETTINGS),
+        tint(flat.indexOf(COLOR_MIX))
+      ],
+      [
+        darkColours(DEFAULT_SETTINGS),
+        tint(flat.indexOf(DARK))
+      ]
+    ] as const
+    expect(flat.indexOf(DARK)).toBeGreaterThan(
+      flat.indexOf(COLOR_MIX)
+    )
+    for (const [colours, t] of themes)
+      for (const backdrop of ['#000000', '#ffffff'])
+        expect(
+          contrast(
+            colours['--ink'],
+            mix(colours['--paper'], backdrop, 1 - t)
+          )
+        ).toBeGreaterThanOrEqual(4.5)
   })
 
   it('cuts the shape with a mask in both syntaxes', () => {
@@ -115,12 +167,13 @@ describe('TopBar glass', () => {
     expect(
       value(declarations('.links'), 'background')
     ).toBeUndefined()
-    for (const selector of [
+    const ancestors = [
       '.root',
       '.paper',
       '.topBar',
       '.links'
-    ])
+    ].map((selector) => [selector, declarations(selector)])
+    for (const [selector, body] of ancestors)
       for (const property of [
         'backdrop-filter',
         '-webkit-backdrop-filter',
@@ -133,7 +186,7 @@ describe('TopBar glass', () => {
         'will-change'
       ])
         expect(
-          value(declarations(selector), property),
+          value(body, property),
           `${selector} ${property}`
         ).toBeUndefined()
   })

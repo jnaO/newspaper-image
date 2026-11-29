@@ -393,11 +393,7 @@
     radial-gradient(circle at 0 0, var(--convex))
     right var(--fillet) bottom 0 / var(--round) var(--round)
     no-repeat;
-  background: color-mix(
-    in srgb,
-    var(--paper) 62%,
-    transparent
-  );
+  background: var(--paper);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
   backdrop-filter: blur(20px) saturate(1.6);
   -webkit-mask: var(--shape);
@@ -405,16 +401,39 @@
   pointer-events: none;
 }
 
-@supports not (
-    (backdrop-filter: blur(1px)) or
-    (-webkit-backdrop-filter: blur(1px))
+/* The tints keep --ink at 4.5:1 or better on the glass over pure black and pure white for DEFAULT_SETTINGS (TopBar.test.ts). */
+@supports (
+    background: color-mix(in srgb, red 50%, transparent)
   ) {
   .links::before {
     background: color-mix(
       in srgb,
-      var(--paper) 94%,
+      var(--paper) 62%,
       transparent
     );
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .links::before {
+      background: color-mix(
+        in srgb,
+        var(--paper) 77%,
+        transparent
+      );
+    }
+  }
+
+  @supports not (
+      (backdrop-filter: blur(1px)) or
+      (-webkit-backdrop-filter: blur(1px))
+    ) {
+    .links::before {
+      background: color-mix(
+        in srgb,
+        var(--paper) 94%,
+        transparent
+      );
+    }
   }
 }
 
