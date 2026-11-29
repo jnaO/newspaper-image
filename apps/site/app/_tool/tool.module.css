@@ -216,19 +216,14 @@
   }
 
   .preview {
-    aspect-ratio: auto;
-    height: 50dvh;
     max-height: none;
   }
+}
 
-  .panel {
-    position: sticky;
-    bottom: 0;
-    max-height: 50dvh;
-    overflow: auto;
-    overscroll-behavior: contain;
-    z-index: 5;
-    box-shadow: 0 -6px 16px -10px var(--ink);
+@media (max-width: 40rem) {
+  .code pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 }
 
