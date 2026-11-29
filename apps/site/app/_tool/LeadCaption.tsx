@@ -1,4 +1,4 @@
-import { PHOTO_HOLDER } from '../site'
+import { PHOTO_CREDIT } from '../site'
 import styles from './tool.module.css'
 
 export function LeadCaption({
@@ -9,11 +9,12 @@ export function LeadCaption({
   return (
     <figcaption className={styles.caption}>
       <span className={styles.keys}>
-        H hides the panel · Space replays · S scrubs
+        Press H to clear the panel · Space to run the press
+        again · S to scrub by hand
       </span>
       {credit ? (
         <span className={styles.credit}>
-          Photo © {PHOTO_HOLDER}
+          {PHOTO_CREDIT}
         </span>
       ) : null}
     </figcaption>

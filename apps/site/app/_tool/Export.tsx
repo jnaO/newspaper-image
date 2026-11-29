@@ -61,8 +61,9 @@ export function Export({
         <p className={styles.kicker}>Your settings</p>
         <h2>Use these settings</h2>
         <p>
-          Save this as {file} next to your component, then
-          pass it as the settings prop.
+          File this as {file} beside your component, then
+          hand it to the settings prop. That is all it
+          takes.
         </p>
         <Art sample="bg" />
       </div>
@@ -81,7 +82,7 @@ export function Export({
           ))}
         </div>
         <CodeBlock key={`settings-${format}`} code={code} />
-        <h3>Then print a photo with them</h3>
+        <h3>Then put a photograph to press with them</h3>
         <CodeBlock
           key={`usage-${format}`}
           code={usageSnippet(format)}

@@ -5,11 +5,11 @@ import { ScrollDemo } from './ScrollDemo'
 import styles from './tool.module.css'
 
 const STORIES = [
-  { id: 'install', label: 'Install' },
-  { id: 'smallest-use', label: 'The smallest use' },
-  { id: 'props', label: 'Props' },
+  { id: 'install', label: 'Installing' },
+  { id: 'smallest-use', label: 'The plainest use' },
+  { id: 'props', label: 'The props' },
   { id: 'two-things', label: 'Two things to know' },
-  { id: 'fade-on-scroll', label: 'Fade on scroll' }
+  { id: 'fade-on-scroll', label: 'Fading on scroll' }
 ] as const
 
 function Story({
@@ -62,8 +62,8 @@ export function Usage() {
 
         <Story
           id="install"
-          kicker="Start here"
-          headline="Install"
+          kicker="First things first"
+          headline="One command puts it in your project"
         >
           <div className={styles.code}>
             <pre>
@@ -74,49 +74,52 @@ export function Usage() {
 
         <Story
           id="smallest-use"
-          kicker="Basics"
-          headline="The smallest use"
+          kicker="The basics"
+          headline="The plainest use of all"
         >
           <p>
-            <code>{'<NewspaperImage src alt />'}</code>{' '}
-            shows the default print, standing still. Give it
-            the photo's address in <code>src</code> and a
-            description of the photo in <code>alt</code>.
+            <code>{'<NewspaperImage src alt />'}</code> sets
+            the default print, standing still. Give it the
+            photograph's address in <code>src</code> and a
+            plain account of the picture in <code>alt</code>
+            . Nothing more is required.
           </p>
         </Story>
 
         <div className={styles.railStories}>
           <Story
             id="props"
-            kicker="Reference"
-            headline="Props you will reach for"
+            kicker="For the record"
+            headline="The props you will reach for"
           >
             <ul>
               <li>
                 <code>settings</code>: the object you copied
-                above. Any single setting, such as{' '}
-                <code>cell</code> or <code>ink</code>, also
-                works as its own prop and overrides{' '}
-                <code>settings</code>.
+                above. Any one setting, such as{' '}
+                <code>cell</code> or <code>ink</code>, may
+                also be set as a prop of its own, and it
+                takes precedence over <code>settings</code>.
               </li>
               <li>
                 <code>fromSrc</code> and <code>reveal</code>
-                : <code>fromSrc</code> is a second photo,
-                and <code>reveal</code> (0 to 1, default 1)
-                prints from it to <code>src</code>.
+                : <code>fromSrc</code> is a second
+                photograph, and <code>reveal</code> (0 to 1,
+                default 1) carries the print from it over to{' '}
+                <code>src</code>.
               </li>
               <li>
                 <code>fade</code>: 0 to 1, default 0. At 1
-                the clean photo shows.
+                the print is gone and the clean photograph
+                stands alone.
               </li>
               <li>
-                <code>printIn</code>: starts as blank paper
-                that prints in when the page loads.{' '}
-                <code>printInMs</code> sets how long
-                (default 600).{' '}
+                <code>printIn</code>: the picture starts as
+                blank paper and prints in when the page
+                loads. <code>printInMs</code> sets how long
+                that takes (default 600).{' '}
                 <code>respectReducedMotion</code> skips the
-                print-in for readers who ask their device
-                for reduced motion.
+                print-in for readers who have asked their
+                device for reduced motion.
               </li>
               <li>
                 <code>fit</code> and <code>position</code>:{' '}
@@ -124,29 +127,32 @@ export function Usage() {
                 (default) or <code>'fill'</code>.{' '}
                 <code>position</code> is <code>[x, y]</code>
                 , each 0 to 1 (default{' '}
-                <code>[0.5, 0.5]</code>), and picks which
-                part of a cropped photo stays in view.
+                <code>[0.5, 0.5]</code>), and decides which
+                part of a cropped photograph stays in view.
               </li>
             </ul>
           </Story>
 
           <Story
             id="two-things"
-            kicker="Before you ship"
+            kicker="Before you go to press"
             headline="Two things to know"
             condensed
           >
             <ul>
               <li>
-                A photo from another site needs that site to
-                allow it (CORS) and{' '}
+                A photograph from another site will show as
+                a plain picture without anyone's leave, but
+                printing it takes WebGL, and WebGL needs
+                that site's permission (CORS) and{' '}
                 <code>crossOrigin="anonymous"</code> on the
-                component. Without both, the plain photo
-                shows.
+                component. Without both, readers get the
+                plain photograph.
               </li>
               <li>
-                Without WebGL2 or JavaScript, readers see
-                the plain photo.
+                Where WebGL2 or JavaScript is not to be had,
+                readers see the plain photograph. Nobody is
+                left with a blank space.
               </li>
             </ul>
           </Story>
@@ -154,12 +160,13 @@ export function Usage() {
 
         <Story
           id="fade-on-scroll"
-          kicker="See it work"
-          headline="Fade on scroll"
+          kicker="See for yourself"
+          headline="The print fades as you scroll"
         >
           <p>
             Here <code>fade</code> follows the scroll
-            position.
+            position, from the full print down to the
+            photograph.
           </p>
           <ScrollDemo />
         </Story>
@@ -170,6 +177,7 @@ export function Usage() {
           The code is MIT licensed. The sample photos are ©{' '}
           {PHOTO_HOLDER}, all rights reserved.
         </p>
+        <p>That concludes this edition. — 30 —</p>
       </footer>
     </>
   )

@@ -3,7 +3,7 @@
 import { NewspaperImage } from 'newspaper-image'
 import { useEffect, useRef, useState } from 'react'
 
-import { PHOTO_HOLDER } from '../site'
+import { PHOTO_CREDIT } from '../site'
 import { usePrintSettings } from './printContext'
 import { scrollFade } from './scrollFade'
 import styles from './tool.module.css'
@@ -47,9 +47,10 @@ export function ScrollDemo() {
         fade={fade}
       />
       <figcaption>
-        Scroll to see the print fade to the clean photo.
+        Scroll on, and the print gives way to the clean
+        photograph.
         <span className={styles.credit}>
-          Photo © {PHOTO_HOLDER}
+          {PHOTO_CREDIT}
         </span>
       </figcaption>
     </figure>

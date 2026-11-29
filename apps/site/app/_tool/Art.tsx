@@ -2,7 +2,7 @@
 
 import { NewspaperImage } from 'newspaper-image'
 
-import { PHOTO_HOLDER } from '../site'
+import { PHOTO_CREDIT } from '../site'
 import { SAMPLES } from './Photos'
 import { usePrintSettings } from './printContext'
 import styles from './tool.module.css'
@@ -28,7 +28,7 @@ export function Art({
         settings={settings}
       />
       <figcaption className={styles.credit}>
-        Photo © {PHOTO_HOLDER}
+        {PHOTO_CREDIT}
       </figcaption>
     </figure>
   )
