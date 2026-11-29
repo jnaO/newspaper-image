@@ -1,6 +1,6 @@
 {
   "name": "newspaper-image",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Print a photo in like a newspaper picture, from halftone dots. A React component and a framework-free WebGL2 core.",
   "keywords": [
     "newspaper",
