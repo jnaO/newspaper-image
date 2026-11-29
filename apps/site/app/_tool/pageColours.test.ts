@@ -163,16 +163,41 @@ const dark = (settings: Partial<typeof DEFAULT_SETTINGS>) =>
   )
 
 describe('darkSource', () => {
-  it('takes the darker of paper and ink as the paper', () => {
-    expect(darkSource(DEFAULT_SETTINGS).paper).toBe(
-      DEFAULT_SETTINGS.ink
+  it.each([
+    [DEFAULT_SETTINGS.ink, DEFAULT_SETTINGS.paper],
+    ['#1c2756', '#a7b4e4'],
+    ['#ffffff', '#1c2756']
+  ])(
+    'takes the paper from the darker of %s and %s',
+    (ink, paper) => {
+      const [darker, lighter] =
+        contrast(ink, '#000000') <
+        contrast(paper, '#000000')
+          ? [ink, paper]
+          : [paper, ink]
+      const s = darkSource({ ink, paper })
+      expect(contrast(s.paper, darker)).toBeLessThan(1.2)
+      expect(contrast(s.ink, lighter)).toBeLessThan(1.6)
+    }
+  )
+
+  it('puts the default text at 9 to 11:1 on the paper', () => {
+    const s = darkSource(DEFAULT_SETTINGS)
+    expect(contrast(s.ink, s.paper)).toBeGreaterThanOrEqual(
+      9
     )
-    expect(
-      darkSource({ ink: '#1c2756', paper: '#a7b4e4' }).paper
-    ).toBe('#1c2756')
-    expect(
-      darkSource({ ink: '#ffffff', paper: '#1c2756' }).paper
-    ).toBe('#1c2756')
+    expect(contrast(s.ink, s.paper)).toBeLessThanOrEqual(11)
+  })
+
+  it('lifts the paper towards the text while the text stays readable', () => {
+    const s = darkSource(DEFAULT_SETTINGS)
+    expect(s.paper).not.toBe(DEFAULT_SETTINGS.ink)
+    expect(contrast(s.paper, '#000000')).toBeGreaterThan(
+      contrast(DEFAULT_SETTINGS.ink, '#000000')
+    )
+    expect(contrast(s.ink, s.paper)).toBeGreaterThanOrEqual(
+      4.5
+    )
   })
 
   it('keeps the black paper of Light dots', () => {
@@ -225,8 +250,8 @@ describe('darkSource softening', () => {
   it('skips a step that would take the text under 4.5:1', () => {
     expect(contrast('#ffffff', '#767676')).toBeLessThan(4.6)
     expect(
-      darkSource({ ink: '#ffffff', paper: '#767676' }).ink
-    ).toBe('#ffffff')
+      darkSource({ ink: '#ffffff', paper: '#767676' })
+    ).toEqual({ ink: '#ffffff', paper: '#767676' })
   })
 })
 

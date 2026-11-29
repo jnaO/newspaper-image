@@ -9,10 +9,13 @@ const DIM = 0.3
 const RULE = 0.8
 const CODE_TINT = 0.07
 const HUE_TO_INK = [0.35, 0.5, 0.65, 0.8, 1]
-// The dark theme's tuning: how far the text moves towards a grey of
-// its own luminance, then towards the paper (0 to 1 each).
+// The dark theme's tuning. DARK_LIFT: how far the paper moves towards
+// the text (0 to 1). DARK_DESATURATE: how far the text moves towards a
+// grey of its own luminance (0 to 1). DARK_CONTRAST: the text's
+// highest contrast on the paper, at least READABLE.
+const DARK_LIFT = 0.05
 const DARK_DESATURATE = 0.3
-const DARK_SOFTEN = 0.1
+const DARK_CONTRAST = 10
 
 // The CMYK plate inks of the print: printShader.ts, mode 1.
 const PLATES = {
@@ -78,21 +81,28 @@ const grey = (hex: string) => {
 export function darkSource(
   settings: Pick<PrintSettings, 'ink' | 'paper'>
 ): Pick<PrintSettings, 'ink' | 'paper'> {
-  const [paper, raw] = (
+  const [dark, raw] = (
     luminance(settings.paper) <= luminance(settings.ink)
       ? [settings.paper, settings.ink]
       : [settings.ink, settings.paper]
   ).map((c) => c.toLowerCase())
+  const lifted = mix(dark, raw, DARK_LIFT)
+  const paper =
+    contrast(raw, lifted) >= READABLE ? lifted : dark
   const step = (text: string, next: string) =>
     contrast(next, paper) >= READABLE ? next : text
   const greyer = step(
     raw,
     mix(raw, grey(raw), DARK_DESATURATE)
   )
-  return {
-    paper,
-    ink: step(greyer, mix(greyer, paper, DARK_SOFTEN))
-  }
+  // The text moved towards the paper in 1% steps until its contrast
+  // is DARK_CONTRAST or lower.
+  const softer =
+    Array.from({ length: 101 }, (_, i) =>
+      mix(greyer, paper, i / 100)
+    ).find((c) => contrast(c, paper) <= DARK_CONTRAST) ??
+    greyer
+  return { paper, ink: step(greyer, softer) }
 }
 
 // The page's paper and ink CSS variables for the panel's settings.
