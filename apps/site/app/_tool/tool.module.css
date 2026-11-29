@@ -189,11 +189,26 @@
 }
 
 .row input[type="color"] {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
   width: 100%;
   height: 20px;
   padding: 0;
   border: 1px solid var(--rule);
+  border-radius: 0;
   background: none;
+  cursor: pointer;
+}
+
+.row input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.row input[type="color"]::-webkit-color-swatch,
+.row input[type="color"]::-moz-color-swatch {
+  border: 0;
+  border-radius: 0;
 }
 
 .row select {
