@@ -57,7 +57,8 @@ const DEFAULTS = {
 }
 
 // [id suffix, kind, new value, options]. scrub: pointer x as a
-// fraction of the window while comparing; pre: controls set first.
+// fraction of the preview's width while comparing; pre: controls set
+// first.
 const CONTROLS = [
   ['mode', 'select', '0'],
   ['ink', 'range', '#ff0000'],
@@ -295,6 +296,16 @@ function instrument() {
     return { t: Number(m[1]), total: Number(m[2]) }
   }
   const panel = page.locator('aside[data-panel]')
+  const preview = page.locator('main section').first()
+  // Moves the pointer to x, a fraction of the preview's width, at its
+  // vertical middle.
+  const pointAt = async (x) => {
+    const box = await preview.boundingBox()
+    await page.mouse.move(
+      box.x + box.width * x,
+      box.y + box.height / 2
+    )
+  }
   const button = (name) =>
     panel.getByRole('button', { name, exact: true })
 
@@ -360,9 +371,8 @@ function instrument() {
     for (const [pid, pkind, pvalue] of opts.pre || [])
       await setControl(pid, pkind, pvalue)
     if (opts.scrub) {
-      const x = 1280 * opts.scrub
-      await page.mouse.move(x - 4, 400)
-      await page.mouse.move(x, 400)
+      await pointAt(opts.scrub - 0.004)
+      await pointAt(opts.scrub)
     }
     await sleep(200)
     const before = await grab()
@@ -473,8 +483,8 @@ function instrument() {
     (await button('Scrub').getAttribute('aria-pressed')) ===
       'true'
   )
-  await page.mouse.move(318, 400)
-  await page.mouse.move(320, 400)
+  await pointAt(0.248)
+  await pointAt(0.25)
   await sleep(150)
   const quarter = await readout()
   check(
@@ -498,7 +508,7 @@ function instrument() {
     (await button('Scrub').getAttribute('aria-pressed')) ===
       'false'
   )
-  await page.mouse.move(800, 400)
+  await pointAt(0.625)
   await sleep(150)
   check(
     'Scrub off: the pointer no longer sets t',
