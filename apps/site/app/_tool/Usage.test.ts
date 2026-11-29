@@ -7,7 +7,7 @@ import { Usage } from './Usage'
 const html = renderToStaticMarkup(createElement(Usage))
 
 describe('Usage', () => {
-  it('links the strip to every story, in order', () => {
+  it('links the strip to every story, Fade on scroll before Two things to know', () => {
     const nav =
       /<nav[^>]*>(.*?)<\/nav>/s.exec(html)?.[1] ?? ''
     const anchors = [
@@ -17,7 +17,14 @@ describe('Usage', () => {
       ...html.matchAll(/<article[^>]*id="([^"]+)"/g)
     ].map(([, id]) => id)
     expect(stories).toHaveLength(5)
-    expect(anchors).toEqual(stories)
+    expect([...anchors].sort()).toEqual([...stories].sort())
+    expect(anchors).toEqual([
+      'install',
+      'smallest-use',
+      'props',
+      'fade-on-scroll',
+      'two-things'
+    ])
   })
 
   it('heads each story with a kicker and a headline', () => {

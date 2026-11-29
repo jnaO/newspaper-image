@@ -9,8 +9,8 @@ const STORIES = [
   { id: 'install', label: 'Installing' },
   { id: 'smallest-use', label: 'The plainest use' },
   { id: 'props', label: 'The props' },
-  { id: 'two-things', label: 'Two things to know' },
-  { id: 'fade-on-scroll', label: 'Fading on scroll' }
+  { id: 'fade-on-scroll', label: 'Fading on scroll' },
+  { id: 'two-things', label: 'Two things to know' }
 ] as const
 
 function Story({
