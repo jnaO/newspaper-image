@@ -523,6 +523,19 @@ function instrument() {
     replay
   )
   await sleep(1200)
+  await page.keyboard.press('Shift+Space')
+  await sleep(150)
+  const leave = await readout()
+  await sleep(150)
+  const leaveLater = await readout()
+  check(
+    'Shift+Space plays the leave',
+    leave.t > 0 &&
+      leave.t < leave.total &&
+      leaveLater.t < leave.t,
+    { leave, leaveLater }
+  )
+  await sleep(1200)
   await page.keyboard.press('h')
   check('H hides the panel', !(await panel.isVisible()))
   await page.keyboard.press('h')

@@ -15,20 +15,29 @@ export function revealAt(
   }
 }
 
-export type KeyAction = 'hide' | 'replay' | 'scrub'
+export type KeyAction =
+  | 'hide'
+  | 'replay'
+  | 'leave'
+  | 'scrub'
 
 const TYPING = ['INPUT', 'SELECT', 'TEXTAREA']
 
 // The shortcut a key press triggers; null while typing in a field,
-// and for Space on a button, which presses it.
+// and for Space on a button, which presses it. Shift+Space is the leave.
 export function keyAction(
   key: string,
-  targetTag: string | null
+  targetTag: string | null,
+  shift = false
 ): KeyAction | null {
   if (targetTag && TYPING.includes(targetTag)) return null
   if (key === 'h' || key === 'H') return 'hide'
   if (key === ' ')
-    return targetTag === 'BUTTON' ? null : 'replay'
+    return targetTag === 'BUTTON'
+      ? null
+      : shift
+        ? 'leave'
+        : 'replay'
   if (key === 's' || key === 'S') return 'scrub'
   return null
 }

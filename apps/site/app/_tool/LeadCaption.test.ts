@@ -14,7 +14,7 @@ const caption = (credit: boolean, place?: string) =>
 describe('LeadCaption', () => {
   it('carries the keyboard shortcuts hint', () => {
     expect(caption(true)).toContain(
-      'Press H to clear the panel · Space to run the press again · S to scrub by hand'
+      'Press H to clear the panel · Space to run the press again · Shift+Space to run it back · S to scrub by hand'
     )
   })
 

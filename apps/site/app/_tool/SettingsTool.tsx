@@ -206,12 +206,17 @@ export function SettingsTool({
     const onKey = (e: KeyboardEvent) => {
       const action = keyAction(
         e.key,
-        (e.target as HTMLElement | null)?.tagName ?? null
+        (e.target as HTMLElement | null)?.tagName ?? null,
+        e.shiftKey
       )
       if (action === 'hide') setPanelHidden((h) => !h)
       if (action === 'replay') {
         e.preventDefault()
         play(1)
+      }
+      if (action === 'leave') {
+        e.preventDefault()
+        play(-1)
       }
       if (action === 'scrub') setScrub((on) => !on)
     }
