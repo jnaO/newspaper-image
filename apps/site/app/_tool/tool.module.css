@@ -142,3 +142,27 @@
     max-height: 50%;
   }
 }
+
+.buttons button.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.readout {
+  min-height: 1.2em;
+  margin: 2px 0 6px;
+  color: var(--panel-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 9;
+  margin: 0;
+  color: #fff;
+  font-size: 12px;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}

@@ -13,6 +13,56 @@ interface PanelProps {
   ) => void
   onPreset: (name: string) => void
   onReset: () => void
+  speed: number
+  onSpeed: (speed: number) => void
+  fade: number
+  onFade: (fade: number) => void
+  scrub: boolean
+  readout: string
+  onReveal: () => void
+  onLeave: () => void
+  onScrub: () => void
+  onPrintIn: () => void
+}
+
+// A range that belongs to the page, not to PrintSettings.
+function PageRange({
+  id,
+  label,
+  note,
+  min,
+  max,
+  step,
+  value,
+  onChange
+}: {
+  id: string
+  label: string
+  note: string
+  min: number
+  max: number
+  step: number
+  value: number
+  onChange: (value: number) => void
+}) {
+  return (
+    <div className={styles.row}>
+      <label htmlFor={id}>
+        {label}
+        <small>{note}</small>
+      </label>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(e.target.valueAsNumber)}
+      />
+      <output>{value}</output>
+    </div>
+  )
 }
 
 function Field({
@@ -86,13 +136,44 @@ export function Panel({
   hidden,
   onChange,
   onPreset,
-  onReset
+  onReset,
+  speed,
+  onSpeed,
+  fade,
+  onFade,
+  scrub,
+  readout,
+  onReveal,
+  onLeave,
+  onScrub,
+  onPrintIn
 }: PanelProps) {
   return (
     <aside
       className={`${styles.panel} ${hidden ? styles.panelHidden : ''}`}
       aria-label="Print settings"
+      data-panel=""
     >
+      <div className={styles.buttons}>
+        <button type="button" onClick={onReveal}>
+          ▶ Reveal
+        </button>
+        <button type="button" onClick={onLeave}>
+          ◀ Leave
+        </button>
+        <button
+          type="button"
+          className={scrub ? styles.on : ''}
+          aria-pressed={scrub}
+          onClick={onScrub}
+        >
+          Scrub
+        </button>
+        <button type="button" onClick={onPrintIn}>
+          Print in
+        </button>
+      </div>
+      <div className={styles.readout}>{readout}</div>
       <div className={styles.buttons}>
         {Object.keys(PRESETS).map((name) => (
           <button
@@ -132,6 +213,30 @@ export function Panel({
               </div>
             )
           })}
+          {group.heading === 'Reveal' ? (
+            <PageRange
+              id="control-speed"
+              label="Slow-mo ×"
+              note="preview only"
+              min={1}
+              max={8}
+              step={0.5}
+              value={speed}
+              onChange={onSpeed}
+            />
+          ) : null}
+          {group.heading === 'Fade' ? (
+            <PageRange
+              id="control-fade"
+              label="Fade to photo"
+              note="fade"
+              min={0}
+              max={1}
+              step={0.01}
+              value={fade}
+              onChange={onFade}
+            />
+          ) : null}
         </section>
       ))}
     </aside>
