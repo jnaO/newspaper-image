@@ -22,7 +22,7 @@ import { PRESETS } from '../presets'
 import { COPY_FAILED, copyText } from './clipboard'
 import { applyPreset } from './controls'
 import { Export } from './Export'
-import { exportJson } from './exportCode'
+import { type ExportFormat, exportJson } from './exportCode'
 import { isImageFile, localImageUrl } from './images'
 import { LeadCaption } from './LeadCaption'
 import { Panel } from './Panel'
@@ -58,9 +58,11 @@ function hasWebGl2() {
 
 export function SettingsTool({
   masthead,
+  usage,
   children
 }: {
   masthead?: ReactNode
+  usage?: Record<ExportFormat, ReactNode>
   children?: ReactNode
 }) {
   const [webgl, setWebgl] = useState(true)
@@ -338,7 +340,7 @@ export function SettingsTool({
               />
             </Panel>
           </div>
-          <Export settings={settings} />
+          <Export settings={settings} usage={usage} />
         </div>
         <div className={styles.back}>{children}</div>
       </PrintContext>

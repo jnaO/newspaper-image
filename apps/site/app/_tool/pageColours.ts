@@ -71,7 +71,8 @@ export function pageColours(
         )[0]
   const dim = mix(ink, paper, DIM)
   const tint = mix(paper, ink, CODE_TINT)
-  const codeBg = contrast(ink, tint) >= READABLE ? tint : paper
+  const codeBg =
+    contrast(ink, tint) >= READABLE ? tint : paper
   // A plate ink moved towards the ink in steps until it reads on the
   // code background; the last step is the ink itself.
   const token = (plate: string) =>

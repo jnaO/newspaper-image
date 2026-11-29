@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { PHOTO_HOLDER } from '../site'
+import { Code } from './Code'
 import { ScrollDemo } from './ScrollDemo'
 import styles from './tool.module.css'
 
@@ -67,7 +68,7 @@ export function Usage() {
         >
           <div className={styles.code}>
             <pre>
-              <code>npm install newspaper-image</code>
+              <Code>npm install newspaper-image</Code>
             </pre>
           </div>
         </Story>
@@ -78,11 +79,12 @@ export function Usage() {
           headline="The plainest use of all"
         >
           <p>
-            <code>{'<NewspaperImage src alt />'}</code> sets
+            <Code>{'<NewspaperImage src alt />'}</Code> sets
             the default print, standing still. Give it the
-            photograph's address in <code>src</code> and a
-            plain account of the picture in <code>alt</code>
-            . Nothing more is required.
+            photograph's address in{' '}
+            <Code kind="attr">src</Code> and a plain account
+            of the picture in <Code kind="attr">alt</Code>.
+            Nothing more is required.
           </p>
         </Story>
 
@@ -94,41 +96,51 @@ export function Usage() {
           >
             <ul>
               <li>
-                <code>settings</code>: the object you copied
-                above. Any one setting, such as{' '}
-                <code>cell</code> or <code>ink</code>, may
-                also be set as a prop of its own, and it
-                takes precedence over <code>settings</code>.
+                <Code kind="attr">settings</Code>: the
+                object you copied above. Any one setting,
+                such as <Code kind="attr">cell</Code> or{' '}
+                <Code kind="attr">ink</Code>, may also be
+                set as a prop of its own, and it takes
+                precedence over{' '}
+                <Code kind="attr">settings</Code>.
               </li>
               <li>
-                <code>fromSrc</code> and <code>reveal</code>
-                : <code>fromSrc</code> is a second
-                photograph, and <code>reveal</code> (0 to 1,
+                <Code kind="attr">fromSrc</Code> and{' '}
+                <Code kind="attr">reveal</Code>:{' '}
+                <Code kind="attr">fromSrc</Code> is a second
+                photograph, and{' '}
+                <Code kind="attr">reveal</Code> (0 to 1,
                 default 1) carries the print from it over to{' '}
-                <code>src</code>.
+                <Code kind="attr">src</Code>.
               </li>
               <li>
-                <code>fade</code>: 0 to 1, default 0. At 1
-                the print is gone and the clean photograph
-                stands alone.
+                <Code kind="attr">fade</Code>: 0 to 1,
+                default 0. At 1 the print is gone and the
+                clean photograph stands alone.
               </li>
               <li>
-                <code>printIn</code>: the picture starts as
-                blank paper and prints in when the page
-                loads. <code>printInMs</code> sets how long
-                that takes (default 600).{' '}
-                <code>respectReducedMotion</code> skips the
-                print-in for readers who have asked their
-                device for reduced motion.
+                <Code kind="attr">printIn</Code>: the
+                picture starts as blank paper and prints in
+                when the page loads.{' '}
+                <Code kind="attr">printInMs</Code> sets how
+                long that takes (default 600).{' '}
+                <Code kind="attr">
+                  respectReducedMotion
+                </Code>{' '}
+                skips the print-in for readers who have
+                asked their device for reduced motion.
               </li>
               <li>
-                <code>fit</code> and <code>position</code>:{' '}
-                <code>fit</code> is <code>'cover'</code>{' '}
-                (default) or <code>'fill'</code>.{' '}
-                <code>position</code> is <code>[x, y]</code>
-                , each 0 to 1 (default{' '}
-                <code>[0.5, 0.5]</code>), and decides which
-                part of a cropped photograph stays in view.
+                <Code kind="attr">fit</Code> and{' '}
+                <Code kind="attr">position</Code>:{' '}
+                <Code kind="attr">fit</Code> is{' '}
+                <Code>{"'cover'"}</Code> (default) or{' '}
+                <Code>{"'fill'"}</Code>.{' '}
+                <Code kind="attr">position</Code> is{' '}
+                <Code>{'[x, y]'}</Code>, each 0 to 1
+                (default <Code>{'[0.5, 0.5]'}</Code>), and
+                decides which part of a cropped photograph
+                stays in view.
               </li>
             </ul>
           </Story>
@@ -145,8 +157,8 @@ export function Usage() {
                 a plain picture without anyone's leave, but
                 printing it takes WebGL, and WebGL needs
                 that site's permission (CORS) and{' '}
-                <code>crossOrigin="anonymous"</code> on the
-                component. Without both, readers get the
+                <Code>{'crossOrigin="anonymous"'}</Code> on
+                the component. Without both, readers get the
                 plain photograph.
               </li>
               <li>
@@ -164,8 +176,8 @@ export function Usage() {
           headline="The print fades as you scroll"
         >
           <p>
-            Here <code>fade</code> follows the scroll
-            position, from the full print down to the
+            Here <Code kind="attr">fade</Code> follows the
+            scroll position, from the full print down to the
             photograph.
           </p>
           <ScrollDemo />

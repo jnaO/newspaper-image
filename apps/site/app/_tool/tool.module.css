@@ -37,12 +37,12 @@
 }
 
 .paper {
+  --bar: 2.5rem;
   background: var(--paper);
   color: var(--ink);
 }
 
 .band {
-  --bar: 2.5rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
   align-items: start;
@@ -450,7 +450,8 @@
   padding: 0.75rem;
   overflow: auto;
   border: 1px solid var(--rule);
-  border-radius: 8px;
+  border-radius: 2px;
+  background: var(--code-bg);
   font-size: 13px;
   user-select: text;
 }
@@ -473,13 +474,25 @@
 
 .root :not(pre) > code {
   font-size: var(--code-size);
-  padding: 0.1em 0.3em;
-  border-radius: 3px;
-  background: var(--ink);
-  color: var(--paper);
-  line-height: 1;
+  padding: 0.05em 0.25em;
+  border-radius: 1px;
+  background: var(--code-bg);
+  color: var(--ink);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+}
+
+.tkKeyword,
+.tkTag {
+  color: var(--code-tag);
+}
+
+.tkAttr {
+  color: var(--code-attr);
+}
+
+.tkString {
+  color: var(--code-string);
 }
 
 .demo {

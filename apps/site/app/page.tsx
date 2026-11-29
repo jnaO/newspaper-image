@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 
+import { Code } from './_tool/Code'
+import { usageSnippet } from './_tool/exportCode'
 import { FontsTrial } from './_tool/FontsTrial'
 import { Masthead } from './_tool/Masthead'
 import { SettingsTool } from './_tool/SettingsTool'
@@ -30,7 +32,13 @@ export default function Page() {
       />
       <FontsTrial />
       <TopBar />
-      <SettingsTool masthead={<Masthead />}>
+      <SettingsTool
+        masthead={<Masthead />}
+        usage={{
+          json: <Code>{usageSnippet('json')}</Code>,
+          ts: <Code>{usageSnippet('ts')}</Code>
+        }}
+      >
         <Usage />
       </SettingsTool>
     </main>

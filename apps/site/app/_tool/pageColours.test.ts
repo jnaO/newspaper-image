@@ -84,13 +84,20 @@ describe('pageColours', () => {
   })
 })
 
-const CODE = ['--code-tag', '--code-attr', '--code-string'] as const
+const CODE = [
+  '--code-tag',
+  '--code-attr',
+  '--code-string'
+] as const
 
 describe('pageColours code tokens', () => {
   it.each(Object.entries(PRESETS))(
     'keeps ink and every token readable on the code tint for %s',
     (_, preset) => {
-      const c = pageColours({ ...DEFAULT_SETTINGS, ...preset })
+      const c = pageColours({
+        ...DEFAULT_SETTINGS,
+        ...preset
+      })
       for (const token of ['--ink', ...CODE] as const)
         expect(
           contrast(c[token], c['--code-bg'])
@@ -108,7 +115,9 @@ describe('pageColours code tokens', () => {
 
   it('leaves the code background as the paper when a tint would be unreadable', () => {
     const c = colours('#767676', '#ffffff')
-    expect(contrast('#767676', '#ffffff')).toBeGreaterThanOrEqual(4.5)
+    expect(
+      contrast('#767676', '#ffffff')
+    ).toBeGreaterThanOrEqual(4.5)
     expect(c['--code-bg']).toBe('#ffffff')
   })
 

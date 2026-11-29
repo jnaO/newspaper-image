@@ -1,5 +1,5 @@
 import type { PrintSettings } from 'newspaper-image/core'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 
 import { Art } from './Art'
 import { COPY_FAILED, copyText } from './clipboard'
@@ -16,15 +16,19 @@ const FORMATS: { id: ExportFormat; label: string }[] = [
   { id: 'ts', label: 'TypeScript' }
 ]
 
-function CodeBlock({ code }: { code: string }) {
+function CodeBlock({
+  code,
+  shown
+}: {
+  code: string
+  shown?: ReactNode
+}) {
   const [state, setState] = useState<
     'idle' | 'ok' | 'failed'
   >('idle')
   return (
     <div className={styles.code}>
-      <pre>
-        <code>{code}</code>
-      </pre>
+      <pre>{shown ?? <code>{code}</code>}</pre>
       <button
         type="button"
         onClick={async () =>
@@ -41,10 +45,13 @@ function CodeBlock({ code }: { code: string }) {
   )
 }
 
+// usage: the usage snippet per format, highlighted on the server.
 export function Export({
-  settings
+  settings,
+  usage
 }: {
   settings: PrintSettings
+  usage?: Record<ExportFormat, ReactNode>
 }) {
   const [format, setFormat] = useState<ExportFormat>('json')
   const code =
@@ -86,6 +93,7 @@ export function Export({
         <CodeBlock
           key={`usage-${format}`}
           code={usageSnippet(format)}
+          shown={usage?.[format]}
         />
       </div>
     </section>
