@@ -205,7 +205,11 @@
   padding: 0;
 }
 
-.row input[type="color"]::-webkit-color-swatch,
+.row input[type="color"]::-webkit-color-swatch {
+  border: 0;
+  border-radius: 0;
+}
+
 .row input[type="color"]::-moz-color-swatch {
   border: 0;
   border-radius: 0;
