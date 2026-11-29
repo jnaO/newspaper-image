@@ -8,7 +8,8 @@ import styles from './component.module.css'
 import settings from './settings.json'
 
 export const metadata: Metadata = {
-  title: 'NewspaperImage check'
+  title: 'NewspaperImage check',
+  robots: { index: false }
 }
 
 // The same server under the other loopback name, a different origin
@@ -31,7 +32,7 @@ export default async function ComponentPage() {
       <p>
         Each photo below shows the newspaper print in a
         different way.{' '}
-        <Link href="/">Open the print check</Link>
+        <Link href="/check">Open the print check</Link>
       </p>
 
       <figure className={styles.figure}>
