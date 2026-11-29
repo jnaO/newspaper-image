@@ -495,13 +495,18 @@
   aspect-ratio: 16 / 9;
 }
 
-.art .credit,
 .demo .credit {
   display: block;
   margin-top: 0.3rem;
   color: var(--ink-dim);
   font-family: var(--font-sans);
   text-align: right;
+}
+
+.place {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .demo figcaption {

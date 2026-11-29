@@ -6,9 +6,9 @@ import { PHOTO_CREDIT, PHOTO_HOLDER } from '../site'
 import { LeadCaption } from './LeadCaption'
 import { Usage } from './Usage'
 
-const caption = (credit: boolean) =>
+const caption = (credit: boolean, place?: string) =>
   renderToStaticMarkup(
-    createElement(LeadCaption, { credit })
+    createElement(LeadCaption, { credit, place })
   )
 
 describe('LeadCaption', () => {
@@ -20,6 +20,13 @@ describe('LeadCaption', () => {
 
   it('credits the sample photos to their holder', () => {
     expect(caption(true)).toContain(PHOTO_CREDIT)
+  })
+
+  it('names the photo when its sample has a caption', () => {
+    expect(
+      caption(true, 'Croix de Marseilleveyre')
+    ).toContain('Croix de Marseilleveyre')
+    expect(caption(true)).not.toContain('Croix')
   })
 
   it('gives a local photo no credit', () => {

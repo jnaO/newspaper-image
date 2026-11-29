@@ -311,7 +311,13 @@ export function SettingsTool({
                     </p>
                   )}
                 </section>
-                <LeadCaption credit={!isLocal(photo)} />
+                <LeadCaption
+                  credit={!isLocal(photo)}
+                  place={
+                    SAMPLES.find((s) => s.id === photo)
+                      ?.caption
+                  }
+                />
               </figure>
               <Panel
                 settings={settings}

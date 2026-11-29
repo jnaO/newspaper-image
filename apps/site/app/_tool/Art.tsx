@@ -7,7 +7,8 @@ import { SAMPLES } from './Photos'
 import { usePrintSettings } from './printContext'
 import styles from './tool.module.css'
 
-// A sample photo printed with the tool's live settings, credited.
+// A sample photo printed with the tool's live settings, with its
+// caption and credit.
 export function Art({
   sample,
   className
@@ -27,8 +28,13 @@ export function Art({
         fit="cover"
         settings={settings}
       />
-      <figcaption className={styles.credit}>
-        {PHOTO_CREDIT}
+      <figcaption className={styles.caption}>
+        {photo.caption ? (
+          <span>{photo.caption}</span>
+        ) : null}
+        <span className={styles.credit}>
+          {PHOTO_CREDIT}
+        </span>
       </figcaption>
     </figure>
   )

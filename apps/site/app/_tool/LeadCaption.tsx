@@ -2,9 +2,11 @@ import { PHOTO_CREDIT } from '../site'
 import styles from './tool.module.css'
 
 export function LeadCaption({
-  credit
+  credit,
+  place
 }: {
   credit: boolean
+  place?: string
 }) {
   return (
     <figcaption className={styles.caption}>
@@ -14,6 +16,9 @@ export function LeadCaption({
       </span>
       {credit ? (
         <span className={styles.credit}>
+          {place ? (
+            <span className={styles.place}>{place} · </span>
+          ) : null}
           {PHOTO_CREDIT}
         </span>
       ) : null}
