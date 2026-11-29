@@ -1,10 +1,27 @@
 {
   "name": "newspaper-image",
-  "version": "0.0.0",
-  "description": "A WebGL2 newspaper-print effect for images",
+  "version": "0.1.0",
+  "description": "Print a photo in like a newspaper picture, from halftone dots. A React component and a framework-free WebGL2 core.",
+  "keywords": [
+    "newspaper",
+    "halftone",
+    "print",
+    "image",
+    "react",
+    "webgl",
+    "webgl2",
+    "effect"
+  ],
   "license": "MIT",
   "author": "jnaO",
+  "homepage": "https://newspaper-image.jnao.se",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jnaO/newspaper-image.git",
+    "directory": "packages/newspaper-image"
+  },
   "type": "module",
+  "sideEffects": false,
   "files": [
     "dist"
   ],
@@ -22,7 +39,9 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepack": "cp ../../README.md ../../LICENSE .",
+    "prepublishOnly": "pnpm -w lint && pnpm test && pnpm build"
   },
   "peerDependencies": {
     "react": ">=19"
@@ -33,6 +52,11 @@
     }
   },
   "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "31.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1"
   }

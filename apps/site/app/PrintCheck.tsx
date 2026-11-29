@@ -7,6 +7,7 @@ import {
   resolveSettings,
   totalMs
 } from 'newspaper-image/core'
+import Link from 'next/link'
 import { useMemo, useRef, useState } from 'react'
 
 import styles from './check.module.css'
@@ -156,6 +157,9 @@ export function PrintCheck() {
       )}
       <details className={styles.panel} open>
         <summary>Print check</summary>
+        <Link href="/component">
+          See the NewspaperImage component
+        </Link>
         <fieldset className={styles.row}>
           <legend>Scene</legend>
           {SCENE_NAMES.map((s) => (

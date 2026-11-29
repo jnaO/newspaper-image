@@ -18,7 +18,10 @@ export type {
   PrintView
 } from './printer.js'
 export { createPrinter } from './printer.js'
-export type { PrintSettings } from './settings.js'
+export type {
+  PrintSettings,
+  SettingsInput
+} from './settings.js'
 export {
   DEFAULT_SETTINGS,
   hexToRgb,

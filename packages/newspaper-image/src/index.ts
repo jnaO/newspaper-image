@@ -1,3 +1,8 @@
 'use client'
 
-export {}
+export type {
+  PrintSettings,
+  SettingsInput
+} from './core/settings.js'
+export type { NewspaperImageProps } from './NewspaperImage.js'
+export { NewspaperImage } from './NewspaperImage.js'
