@@ -1,5 +1,10 @@
 <div align="center">
-<h1>newspaper-image</h1>
+<h1>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/masthead-dark.svg">
+  <img alt="newspaper-image" src=".github/assets/masthead-light.svg" width="278">
+</picture>
+</h1>
 
 <p>A photo that prints in like a newspaper picture, from halftone dots.</p>
 </div>
