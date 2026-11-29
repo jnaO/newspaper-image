@@ -8,6 +8,7 @@
     "test": "pnpm --filter newspaper-image build && vitest run"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "newspaper-image": "workspace:*",
     "next": "16.4.6",
     "react": "19.3.1",
