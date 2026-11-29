@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: Check the tag matches the package version
+        run: |
+          version="$(node -p "require('./packages/newspaper-image/package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but packages/newspaper-image/package.json says version $version. Tag v$version, or change the version in package.json and merge it first."
+            exit 1
+          fi
+      - run: npm publish --provenance
+        working-directory: packages/newspaper-image
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

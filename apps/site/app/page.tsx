@@ -1,5 +1,12 @@
-import { PrintCheck } from './PrintCheck'
+import { SettingsTool } from './_tool/SettingsTool'
+import styles from './_tool/tool.module.css'
+import { Usage } from './_tool/Usage'
 
 export default function Page() {
-  return <PrintCheck />
+  return (
+    <main className={styles.root}>
+      <SettingsTool />
+      <Usage />
+    </main>
+  )
 }

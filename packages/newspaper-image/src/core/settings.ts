@@ -63,10 +63,20 @@ export const DEFAULT_SETTINGS: Readonly<PrintSettings> =
     fadeStyle: 0
   })
 
+// Partial PrintSettings with mode, settle and fadeStyle as any
+// number: a JSON module import of a settings object has this type.
+export type SettingsInput = Partial<
+  Omit<PrintSettings, 'mode' | 'settle' | 'fadeStyle'> & {
+    mode: number
+    settle: number
+    fadeStyle: number
+  }
+>
+
 // DEFAULT_SETTINGS overlaid with each part in turn. Undefined parts
 // and undefined values are skipped.
 export function resolveSettings(
-  ...parts: (Partial<PrintSettings> | undefined)[]
+  ...parts: (SettingsInput | undefined)[]
 ): PrintSettings {
   const settings: Record<string, unknown> = {
     ...DEFAULT_SETTINGS
