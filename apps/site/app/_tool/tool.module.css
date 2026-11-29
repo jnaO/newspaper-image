@@ -881,6 +881,7 @@
 
 @media (min-width: 150rem) {
   .paper {
+    --bar: 0;
     --gutter: clamp(2rem, 3vw, 4rem);
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -916,6 +917,41 @@
     flex-direction: column;
     justify-content: flex-end;
     padding-top: 3rem;
+  }
+
+  .topBar {
+    display: none;
+  }
+
+  .folioBand {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 0.9rem;
+  }
+
+  .folioLinks {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 2rem;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .folioLinks a,
+  .folioLinks a:visited {
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .folioLinks a:hover,
+  .folioLinks a:focus-visible {
+    text-decoration: underline;
   }
 
   .front:focus-visible,

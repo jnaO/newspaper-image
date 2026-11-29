@@ -62,17 +62,28 @@ function Icon({
   )
 }
 
+// Rendered by TopBar and by Folio (Masthead.tsx); tool.module.css shows one of the two per layout.
+export function SiteLinks({
+  className
+}: {
+  className: string
+}) {
+  return (
+    <nav className={className}>
+      {LINKS.map(({ href, label, icon, wide }) => (
+        <a key={href} href={href}>
+          <Icon icon={icon} wide={wide} />
+          {label}
+        </a>
+      ))}
+    </nav>
+  )
+}
+
 export function TopBar() {
   return (
     <header className={styles.topBar}>
-      <nav className={styles.links}>
-        {LINKS.map(({ href, label, icon, wide }) => (
-          <a key={href} href={href}>
-            <Icon icon={icon} wide={wide} />
-            {label}
-          </a>
-        ))}
-      </nav>
+      <SiteLinks className={styles.links} />
     </header>
   )
 }

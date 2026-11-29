@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { AUTHOR_URL, NPM_URL, REPO_URL } from '../site'
+import { Folio } from './Masthead'
 import {
   contrast,
   darkColours,
@@ -15,6 +16,38 @@ import { TopBar } from './TopBar'
 import { Usage } from './Usage'
 
 const bar = renderToStaticMarkup(createElement(TopBar))
+const folio = renderToStaticMarkup(createElement(Folio))
+
+const VOID = new Set([
+  'br',
+  'hr',
+  'img',
+  'input',
+  'meta',
+  'link'
+])
+
+// The aria-hidden state of every ancestor of each opening tag named `tag`.
+function ancestorsHidden(html: string, tag: string) {
+  const stack: { name: string; hidden: boolean }[] = []
+  const found: boolean[][] = []
+  for (const [whole, close, name] of html.matchAll(
+    /<(\/?)([a-z][a-z0-9]*)\b[^>]*>/g
+  )) {
+    if (close) {
+      stack.pop()
+      continue
+    }
+    if (name === tag)
+      found.push(stack.map((open) => open.hidden))
+    if (VOID.has(name) || whole.endsWith('/>')) continue
+    stack.push({
+      name,
+      hidden: whole.includes('aria-hidden="true"')
+    })
+  }
+  return found
+}
 
 function links(html: string) {
   return [
@@ -54,6 +87,30 @@ describe('TopBar', () => {
 
   it('holds only the links', () => {
     expect(bar).not.toContain('Space replays')
+  })
+})
+
+describe('Folio', () => {
+  it('holds the same three links in order', () => {
+    expect(links(folio)).toEqual(links(bar))
+    expect(links(folio)).toHaveLength(3)
+  })
+
+  it('keeps its nav out of any aria-hidden element', () => {
+    const navs = ancestorsHidden(folio, 'nav')
+    expect(navs).toHaveLength(1)
+    expect(navs[0]).not.toContain(true)
+  })
+
+  it('hides the running head from assistive tech', () => {
+    expect(folio).toMatch(
+      /<p[^>]*aria-hidden="true"[^>]*>[^<]*Second page/
+    )
+  })
+
+  it('stays a <div>, never a <section>', () => {
+    expect(folio).toMatch(/^<div /)
+    expect(folio).not.toContain('<section')
   })
 })
 
@@ -206,5 +263,47 @@ describe('TopBar glass', () => {
     expect(value(declarations('.topBar'), 'color')).toBe(
       'var(--ink)'
     )
+  })
+})
+
+function block(at: string) {
+  const start = css.indexOf(at)
+  if (start < 0) return ''
+  let depth = 0
+  for (
+    let i = css.indexOf('{', start);
+    i < css.length;
+    i++
+  ) {
+    if (css[i] === '{') depth++
+    if (css[i] === '}' && --depth === 0)
+      return css.slice(css.indexOf('{', start) + 1, i)
+  }
+  return ''
+}
+
+describe('One set of links per layout', () => {
+  const spread = block('@media (min-width: 150rem)')
+  const outside = css.replace(spread, '')
+
+  it('drops the pill and the bar offset on the spread', () => {
+    expect(
+      value(declarations('.topBar', spread), 'display')
+    ).toBe('none')
+    expect(
+      value(declarations('.paper', spread), '--bar')
+    ).toBe('0')
+  })
+
+  it('shows the folio only on the spread', () => {
+    expect(
+      value(declarations('.folio', outside), 'display')
+    ).toBe('none')
+    expect(
+      value(declarations('.folio', spread), 'display')
+    ).toBe('flex')
+    expect(
+      value(declarations('.topBar', outside), 'display')
+    ).not.toBe('none')
   })
 })
