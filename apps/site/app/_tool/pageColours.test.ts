@@ -2,7 +2,12 @@ import { DEFAULT_SETTINGS } from 'newspaper-image/core'
 import { describe, expect, it } from 'vitest'
 
 import { PRESETS } from '../presets'
-import { contrast, pageColours } from './pageColours'
+import {
+  contrast,
+  darkSource,
+  pageColours,
+  themeColours
+} from './pageColours'
 
 const colours = (ink: string, paper: string) =>
   pageColours({ ...DEFAULT_SETTINGS, ink, paper })
@@ -137,4 +142,140 @@ describe('pageColours code tokens', () => {
     const c = colours('#808080', '#777777')
     for (const t of CODE) expect(c[t]).toBe(c['--ink'])
   })
+})
+
+// The spread between the highest and lowest channel, 0 to 255.
+const spread = (hex: string) => {
+  const c = [1, 3, 5].map((i) =>
+    parseInt(hex.slice(i, i + 2), 16)
+  )
+  return Math.max(...c) - Math.min(...c)
+}
+
+const SCHEMES = [
+  ['the defaults', DEFAULT_SETTINGS],
+  ...Object.entries(PRESETS)
+] as const
+
+const dark = (settings: Partial<typeof DEFAULT_SETTINGS>) =>
+  pageColours(
+    darkSource({ ...DEFAULT_SETTINGS, ...settings })
+  )
+
+describe('darkSource', () => {
+  it('takes the darker of paper and ink as the paper', () => {
+    expect(darkSource(DEFAULT_SETTINGS).paper).toBe(
+      DEFAULT_SETTINGS.ink
+    )
+    expect(
+      darkSource({ ink: '#1c2756', paper: '#a7b4e4' }).paper
+    ).toBe('#1c2756')
+    expect(
+      darkSource({ ink: '#ffffff', paper: '#1c2756' }).paper
+    ).toBe('#1c2756')
+  })
+
+  it('keeps the black paper of Light dots', () => {
+    const light = PRESETS['Current site effect']
+    expect(dark(light)['--paper']).toBe('#000000')
+    expect(dark(light)['--ink']).toBe(
+      DEFAULT_SETTINGS.paper
+    )
+  })
+
+  it('makes the lighter side the text, at 4.5:1 or better', () => {
+    const s = darkSource(DEFAULT_SETTINGS)
+    expect(contrast(s.ink, s.paper)).toBeGreaterThanOrEqual(
+      4.5
+    )
+    expect(
+      contrast(s.ink, DEFAULT_SETTINGS.paper)
+    ).toBeLessThan(contrast(s.ink, DEFAULT_SETTINGS.ink))
+  })
+})
+
+describe('darkSource softening', () => {
+  it('softens and desaturates the text while it stays readable', () => {
+    const s = darkSource({
+      ink: '#1c2756',
+      paper: '#a7b4e4'
+    })
+    expect(s.ink).not.toBe('#a7b4e4')
+    expect(contrast(s.ink, s.paper)).toBeGreaterThanOrEqual(
+      4.5
+    )
+    expect(contrast(s.ink, s.paper)).toBeLessThan(
+      contrast('#a7b4e4', '#1c2756')
+    )
+    expect(spread(s.ink)).toBeLessThan(spread('#a7b4e4'))
+  })
+
+  it('moves a grey text towards the paper', () => {
+    const s = darkSource({
+      ink: '#ffffff',
+      paper: '#000000'
+    })
+    expect(spread(s.ink)).toBe(0)
+    expect(contrast(s.ink, s.paper)).toBeLessThan(21)
+    expect(contrast(s.ink, s.paper)).toBeGreaterThanOrEqual(
+      4.5
+    )
+  })
+
+  it('skips a step that would take the text under 4.5:1', () => {
+    expect(contrast('#ffffff', '#767676')).toBeLessThan(4.6)
+    expect(
+      darkSource({ ink: '#ffffff', paper: '#767676' }).ink
+    ).toBe('#ffffff')
+  })
+})
+
+describe('dark page colours', () => {
+  it.each(SCHEMES)(
+    'keeps ink and dim readable on the paper for %s',
+    (_, settings) => {
+      const c = dark(settings)
+      for (const token of ['--ink', '--ink-dim'] as const)
+        expect(
+          contrast(c[token], c['--paper'])
+        ).toBeGreaterThanOrEqual(4.5)
+    }
+  )
+
+  it.each(SCHEMES)(
+    'keeps every token readable on the code background for %s',
+    (_, settings) => {
+      const c = dark(settings)
+      for (const token of ['--ink', ...CODE] as const)
+        expect(
+          contrast(c[token], c['--code-bg'])
+        ).toBeGreaterThanOrEqual(4.5)
+    }
+  )
+
+  it('is a dark page with light text', () => {
+    const c = dark(DEFAULT_SETTINGS)
+    expect(contrast(c['--paper'], '#000000')).toBeLessThan(
+      contrast(c['--ink'], '#000000')
+    )
+  })
+})
+
+describe('themeColours', () => {
+  it.each(SCHEMES)(
+    'pairs the light and dark colours of every variable for %s',
+    (_, settings) => {
+      const s = { ...DEFAULT_SETTINGS, ...settings }
+      const light = pageColours(s)
+      const night = pageColours(darkSource(s))
+      const theme = themeColours(s)
+      expect(Object.keys(theme)).toEqual(Object.keys(light))
+      for (const k of Object.keys(
+        light
+      ) as (keyof typeof light)[])
+        expect(theme[k]).toBe(
+          `light-dark(${light[k]}, ${night[k]})`
+        )
+    }
+  )
 })

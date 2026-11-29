@@ -20,6 +20,7 @@
 
 .paper {
   --bar: 2.5rem;
+  color-scheme: light dark;
   background: var(--paper);
   color: var(--ink);
 }

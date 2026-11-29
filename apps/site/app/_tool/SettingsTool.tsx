@@ -34,7 +34,7 @@ import {
   sampleSrc,
   type Which
 } from './Photos'
-import { pageColours } from './pageColours'
+import { themeColours } from './pageColours'
 import { keyAction, revealAt } from './playback'
 import { PrintContext } from './printContext'
 import { readStored, STORE_KEY } from './stored'
@@ -233,14 +233,18 @@ export function SettingsTool({
   }
 
   const spread = useSpread()
-  const colours = pageColours(settings)
+  const colours = themeColours(settings)
   const paper = colours['--paper']
   useEffect(() => {
     const root = document.documentElement.style
-    const previous = root.backgroundColor
+    const previous = [
+      root.backgroundColor,
+      root.colorScheme
+    ]
+    root.colorScheme = 'light dark'
     root.backgroundColor = paper
     return () => {
-      root.backgroundColor = previous
+      ;[root.backgroundColor, root.colorScheme] = previous
     }
   }, [paper])
 

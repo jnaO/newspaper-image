@@ -9,6 +9,10 @@ const DIM = 0.3
 const RULE = 0.8
 const CODE_TINT = 0.07
 const HUE_TO_INK = [0.35, 0.5, 0.65, 0.8, 1]
+// The dark theme's tuning: how far the text moves towards a grey of
+// its own luminance, then towards the paper (0 to 1 each).
+const DARK_DESATURATE = 0.3
+const DARK_SOFTEN = 0.1
 
 // The CMYK plate inks of the print: printShader.ts, mode 1.
 const PLATES = {
@@ -57,6 +61,40 @@ const mix = (a: string, b: string, t: number) => {
     .join('')}`
 }
 
+// The sRGB grey whose luminance equals hex's.
+const grey = (hex: string) => {
+  const l = luminance(hex)
+  const c =
+    l <= 0.0031308
+      ? l * 12.92
+      : 1.055 * l ** (1 / 2.4) - 0.055
+  return mix('#000000', '#ffffff', c)
+}
+
+// The dark theme's paper and text: the lower-luminance of the
+// settings' paper and ink is the paper, the other the text. Each
+// softening step applies only while the text stays at 4.5:1 or better
+// on the paper.
+export function darkSource(
+  settings: Pick<PrintSettings, 'ink' | 'paper'>
+): Pick<PrintSettings, 'ink' | 'paper'> {
+  const [paper, raw] = (
+    luminance(settings.paper) <= luminance(settings.ink)
+      ? [settings.paper, settings.ink]
+      : [settings.ink, settings.paper]
+  ).map((c) => c.toLowerCase())
+  const step = (text: string, next: string) =>
+    contrast(next, paper) >= READABLE ? next : text
+  const greyer = step(
+    raw,
+    mix(raw, grey(raw), DARK_DESATURATE)
+  )
+  return {
+    paper,
+    ink: step(greyer, mix(greyer, paper, DARK_SOFTEN))
+  }
+}
+
 // The page's paper and ink CSS variables for the panel's settings.
 // paperOpacity is not read.
 export function pageColours(
@@ -90,4 +128,20 @@ export function pageColours(
     '--code-attr': token(PLATES['--code-attr']),
     '--code-string': token(PLATES['--code-string'])
   }
+}
+
+// Every page variable as light-dark(light, dark): the light value is
+// pageColours(settings), the dark one pageColours(darkSource(settings)).
+// It resolves against the color-scheme of the element using it.
+export function themeColours(
+  settings: Pick<PrintSettings, 'ink' | 'paper'>
+): PageColours {
+  const light = pageColours(settings)
+  const dark = pageColours(darkSource(settings))
+  return Object.fromEntries(
+    Object.entries(light).map(([k, v]) => [
+      k,
+      `light-dark(${v}, ${dark[k as keyof PageColours]})`
+    ])
+  ) as unknown as PageColours
 }
