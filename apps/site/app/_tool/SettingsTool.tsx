@@ -211,7 +211,7 @@ export function SettingsTool() {
     `t = ${Math.round(reveal * total)} / ${Math.round(total)} ms`
 
   return (
-    <main className={styles.root}>
+    <>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: a drop target for image files */}
       <section
         className={styles.preview}
@@ -308,6 +308,6 @@ export function SettingsTool() {
         )}
       </section>
       <Export settings={settings} />
-    </main>
+    </>
   )
 }
