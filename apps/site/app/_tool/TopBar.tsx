@@ -1,27 +1,82 @@
 import { AUTHOR_URL, NPM_URL, REPO_URL } from '../site'
+import { MARK_PLATES } from './markPlates'
 import styles from './tool.module.css'
 
-const LINKS = [
-  { href: REPO_URL, label: 'GitHub', icon: '' },
-  { href: NPM_URL, label: 'npm', icon: '󰛴' },
-  { href: AUTHOR_URL, label: 'jnao.se', icon: '' }
+const MARK = 'mark'
+
+const LINKS: {
+  href: string
+  label: string
+  icon: string
+  wide?: boolean
+}[] = [
+  { href: REPO_URL, label: 'GitHub', icon: '\uF09B' },
+  {
+    href: NPM_URL,
+    label: 'npm',
+    icon: '\uE71E',
+    wide: true
+  },
+  { href: AUTHOR_URL, label: 'jnao.se', icon: MARK }
 ]
+
+function JnaoMark() {
+  return (
+    <svg
+      className={styles.mark}
+      viewBox="0 0 994 981"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {MARK_PLATES.map(({ d, fill, opacity }) => (
+        <path
+          key={fill}
+          d={d}
+          fill={fill}
+          fillOpacity={opacity}
+        />
+      ))}
+    </svg>
+  )
+}
+
+function Icon({
+  icon,
+  wide
+}: {
+  icon: string
+  wide?: boolean
+}) {
+  if (icon === MARK) return <JnaoMark />
+  return (
+    <span
+      className={
+        wide
+          ? `${styles.icon} ${styles.wordmark}`
+          : styles.icon
+      }
+      aria-hidden="true"
+    >
+      {icon}
+    </span>
+  )
+}
+
+export function KeysHint() {
+  return (
+    <p className={styles.keys}>
+      H hides the panel · Space replays · S scrubs
+    </p>
+  )
+}
 
 export function TopBar() {
   return (
     <header className={styles.topBar}>
-      <p className={styles.keys}>
-        H hides the panel · Space replays · S scrubs
-      </p>
       <nav className={styles.links}>
-        {LINKS.map(({ href, label, icon }) => (
+        {LINKS.map(({ href, label, icon, wide }) => (
           <a key={href} href={href}>
-            <span
-              className={styles.icon}
-              aria-hidden="true"
-            >
-              {icon}
-            </span>
+            <Icon icon={icon} wide={wide} />
             {label}
           </a>
         ))}

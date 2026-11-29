@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { AUTHOR_URL, NPM_URL, REPO_URL } from '../site'
-import { TopBar } from './TopBar'
+import { KeysHint, TopBar } from './TopBar'
 import { Usage } from './Usage'
 
 const bar = renderToStaticMarkup(createElement(TopBar))
@@ -29,12 +29,31 @@ describe('TopBar', () => {
   })
 
   it('hides each icon from assistive tech', () => {
-    const icons = bar.match(/<span[^>]*aria-hidden="true"/g)
-    expect(icons).toHaveLength(3)
+    const glyphs = bar.match(
+      /<span[^>]*aria-hidden="true"/g
+    )
+    const marks = bar.match(/<svg[^>]*aria-hidden="true"/g)
+    expect(glyphs).toHaveLength(2)
+    expect(marks).toHaveLength(1)
   })
 
+  it('sets npm in nf-dev-npm and jnao.se as the logo mark', () => {
+    expect(bar).toContain('\uE71E')
+    expect(bar).not.toContain('\u{F06F4}')
+    expect(bar).not.toContain('\uF0AC')
+    expect(bar).toMatch(/<svg[^>]*viewBox="0 0 994 981"/)
+  })
+
+  it('holds only the links', () => {
+    expect(bar).not.toContain('Space replays')
+  })
+})
+
+describe('KeysHint', () => {
   it('keeps the keyboard shortcuts hint', () => {
-    expect(bar).toContain(
+    expect(
+      renderToStaticMarkup(createElement(KeysHint))
+    ).toContain(
       'H hides the panel · Space replays · S scrubs'
     )
   })
