@@ -58,6 +58,8 @@ apps/site/                Next.js check page (package name `site`, private); imp
   app/component/settings.ts    the same object as the tool's TS export (exportTs of settings.json, byte for byte; exportCode.test.ts pins both). /component imports it, so next build type-checks the TS format
   app/component/component.module.css  the /component layout
   app/presets.ts          PRESETS: the print-raster prototype's six presets at 5e8a66b, verbatim (Partial<PrintSettings>; biome-ignore format keeps the prototype's layout). The settings tool (#7) reuses it
+  app/opengraph-image.jpg  the share image (1200×630, the owner's photograph printed as a CMYK halftone; all rights reserved, NOT covered by the MIT licence). Next's file convention makes og:image (type, width, height) and twitter:image for every route
+  app/opengraph-image.alt.txt  its alt text, written with `printf '%s'`: a trailing newline would end up inside og:image:alt and twitter:image:alt
   app/siteArt.ts          copy of jnaose print.ts paintArt/artTop/pickArt/FADE/RESERVE_REM/LANDSCAPE/PORTRAIT at 5e8a66b, with /samples paths
   public/samples/         bg.jpg, forest.jpg, fireweed.jpg: the owner's photographs, all rights reserved, NOT covered by the MIT licence (NOTICE.txt)
   vitest.config.ts        Node environment, app/**/*.test.ts
