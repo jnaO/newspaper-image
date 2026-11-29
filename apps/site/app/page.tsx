@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { Code } from './_tool/Code'
 import { usageSnippet } from './_tool/exportCode'
-import { Masthead } from './_tool/Masthead'
+import { Folio, Masthead } from './_tool/Masthead'
 import { SettingsTool } from './_tool/SettingsTool'
 import { TopBar } from './_tool/TopBar'
 import styles from './_tool/tool.module.css'
@@ -32,6 +32,7 @@ export default function Page() {
       <TopBar />
       <SettingsTool
         masthead={<Masthead />}
+        folio={<Folio />}
         usage={{
           json: <Code>{usageSnippet('json')}</Code>,
           ts: <Code>{usageSnippet('ts')}</Code>

@@ -74,10 +74,12 @@ function useSpread() {
 
 export function SettingsTool({
   masthead,
+  folio,
   usage,
   children
 }: {
   masthead?: ReactNode
+  folio?: ReactNode
   usage?: Record<ExportFormat, ReactNode>
   children?: ReactNode
 }) {
@@ -253,6 +255,8 @@ export function SettingsTool({
       style={colours as CSSProperties}
     >
       <PrintContext value={settings}>
+        {masthead}
+        {folio}
         {/* biome-ignore lint/a11y/useSemanticElements: a <section> here breaks check-tool.cjs, which takes the preview as the first `main section` */}
         <div
           className={styles.front}
@@ -260,7 +264,6 @@ export function SettingsTool({
           aria-label="Front page"
           tabIndex={spread ? 0 : undefined}
         >
-          {masthead}
           <div
             className={`${styles.band} ${panelHidden ? styles.bandWide : ''}`}
           >

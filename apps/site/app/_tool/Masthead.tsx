@@ -1,6 +1,18 @@
 import { DESCRIPTION, TITLE } from '../site'
 import styles from './tool.module.css'
 
+// The running head over the second page of the two-page spread, as
+// tall as the Masthead's row; hidden in the other layouts.
+export function Folio() {
+  return (
+    <div className={styles.folio} aria-hidden="true">
+      <p className={styles.meta}>
+        {TITLE} · Second page · How to use it
+      </p>
+    </div>
+  )
+}
+
 export function Masthead() {
   return (
     <header className={styles.masthead}>

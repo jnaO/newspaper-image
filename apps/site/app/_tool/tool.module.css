@@ -529,7 +529,7 @@
 
 .masthead {
   container-type: inline-size;
-  padding-top: 3rem;
+  padding: 3rem clamp(1rem, 3vw, 4rem) 0;
   text-align: center;
 }
 
@@ -654,6 +654,10 @@
   padding: 0 clamp(1rem, 3vw, 4rem);
 }
 
+.folio {
+  display: none;
+}
+
 .story > p,
 .story > ul,
 .export p {
@@ -707,18 +711,34 @@
 
 @media (min-width: 150rem) {
   .paper {
+    --gutter: clamp(2rem, 3vw, 4rem);
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     height: 100dvh;
+  }
+
+  .masthead,
+  .folio {
+    grid-row: 1;
+    padding-inline: var(--gutter);
+  }
+
+  .folio {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    border-left: 1px solid var(--rule);
   }
 
   .front,
   .back {
+    grid-row: 2;
     box-sizing: border-box;
-    max-width: none;
-    height: 100dvh;
+    min-height: 0;
     margin: 0;
-    padding: 0 clamp(2rem, 3vw, 4rem);
+    padding: 0 var(--gutter);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -730,8 +750,20 @@
   }
 
   .back {
-    padding-top: 2.5rem;
     border-left: 1px solid var(--rule);
+  }
+
+  .second {
+    grid-template-rows: auto auto 1fr;
+    padding-top: 1.25rem;
+  }
+
+  .strip {
+    display: none;
+  }
+
+  .railStories {
+    grid-row: 1 / span 3;
   }
 
   .band,
