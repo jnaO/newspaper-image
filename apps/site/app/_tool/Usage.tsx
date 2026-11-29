@@ -8,7 +8,7 @@ const STORIES = [
   { id: 'install', label: 'Install' },
   { id: 'smallest-use', label: 'The smallest use' },
   { id: 'props', label: 'Props' },
-  { id: 'fallback', label: 'The plain photo' },
+  { id: 'two-things', label: 'Two things to know' },
   { id: 'fade-on-scroll', label: 'Fade on scroll' }
 ] as const
 
@@ -131,15 +131,24 @@ export function Usage() {
           </Story>
 
           <Story
-            id="fallback"
+            id="two-things"
             kicker="Before you ship"
-            headline="Every reader sees the photo"
+            headline="Two things to know"
             condensed
           >
-            <p>
-              Without WebGL2 or JavaScript, readers see the
-              plain photo.
-            </p>
+            <ul>
+              <li>
+                A photo from another site needs that site to
+                allow it (CORS) and{' '}
+                <code>crossOrigin="anonymous"</code> on the
+                component. Without both, the plain photo
+                shows.
+              </li>
+              <li>
+                Without WebGL2 or JavaScript, readers see
+                the plain photo.
+              </li>
+            </ul>
           </Story>
         </div>
 
