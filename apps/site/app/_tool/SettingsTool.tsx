@@ -8,6 +8,7 @@ import {
   totalMs
 } from 'newspaper-image/core'
 import {
+  type DragEvent,
   type PointerEvent,
   useCallback,
   useEffect,
@@ -17,10 +18,24 @@ import {
 
 import { PRESETS } from '../presets'
 import { applyPreset } from './controls'
+import { isImageFile, localImageUrl } from './images'
 import { Panel } from './Panel'
+import {
+  isLocal,
+  LOCAL_ALT,
+  Photos,
+  SAMPLES,
+  sampleSrc,
+  type Which
+} from './Photos'
 import { keyAction, revealAt } from './playback'
 import { readStored, STORE_KEY } from './stored'
 import styles from './tool.module.css'
+
+const CANT_SHOW =
+  "That file can't be shown as a photo. Try a JPEG, PNG or WebP."
+const DROP_HINT =
+  'Drop a photo here or choose one. Your photos stay on this device.'
 
 const WEBGL_MESSAGE =
   "This browser can't show the print. Try another browser, or turn on hardware acceleration in its settings."
@@ -47,6 +62,12 @@ export function SettingsTool() {
   const [scrub, setScrub] = useState(false)
   const [printIn, setPrintIn] = useState(false)
   const [printKey, setPrintKey] = useState(0)
+
+  const [photo, setPhoto] = useState('forest')
+  const [from, setFrom] = useState('bg')
+  const [notice, setNotice] = useState<string | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const held = useRef({ photo: 'forest', from: 'bg' })
 
   const settingsRef = useRef(settings)
   settingsRef.current = settings
@@ -92,6 +113,49 @@ export function SettingsTool() {
     return stop
   }, [play, stop])
 
+  useEffect(() => {
+    const urls = held.current
+    return () => {
+      for (const choice of [urls.photo, urls.from])
+        if (isLocal(choice)) URL.revokeObjectURL(choice)
+    }
+  }, [])
+
+  const choose = (which: Which, choice: string) => {
+    const previous = held.current[which]
+    if (isLocal(previous) && previous !== choice)
+      URL.revokeObjectURL(previous)
+    held.current[which] = choice
+    ;(which === 'photo' ? setPhoto : setFrom)(choice)
+    setNotice(null)
+    setPrintIn(false)
+  }
+
+  const chooseFile = async (which: Which, file: File) => {
+    try {
+      choose(which, await localImageUrl(file))
+    } catch {
+      setNotice(CANT_SHOW)
+    }
+  }
+
+  const onDragOver = (e: DragEvent<HTMLElement>) => {
+    e.preventDefault()
+    setDragging(true)
+  }
+  const onDragLeave = (e: DragEvent<HTMLElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node))
+      setDragging(false)
+  }
+  const onDrop = (e: DragEvent<HTMLElement>) => {
+    e.preventDefault()
+    setDragging(false)
+    const file = e.dataTransfer.files[0]
+    if (!file) return
+    if (isImageFile(file)) chooseFile('photo', file)
+    else setNotice(CANT_SHOW)
+  }
+
   const update = (next: PrintSettings) => {
     settingsRef.current = next
     setSettings(next)
@@ -129,21 +193,31 @@ export function SettingsTool() {
     setReveal(clamp01((e.clientX - box.left) / box.width))
   }
 
+  const src = sampleSrc(photo) ?? ''
+  const fromSrc = sampleSrc(from)
+  const alt = isLocal(photo)
+    ? LOCAL_ALT
+    : (SAMPLES.find((s) => s.id === photo)?.alt ?? '')
   const total = totalMs(settings)
   const readout = `t = ${Math.round(reveal * total)} / ${Math.round(total)} ms`
 
   return (
     <main className={styles.root}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: a drop target for image files */}
       <section
         className={styles.preview}
         onPointerMove={onPointerMove}
+        onDragOver={onDragOver}
+        onDragLeave={onDragLeave}
+        onDrop={onDrop}
       >
         <NewspaperImage
-          key={printKey}
+          key={`${src}|${fromSrc}|${printKey}`}
           className={styles.print}
-          src="/samples/forest.jpg"
-          fromSrc="/samples/bg.jpg"
-          alt="A forest, printed as newsprint"
+          src={src}
+          fromSrc={fromSrc}
+          alt={alt}
+          onError={() => setNotice(CANT_SHOW)}
           position={[0, 0.5]}
           settings={settings}
           reveal={reveal}
@@ -185,7 +259,22 @@ export function SettingsTool() {
             setPrintIn(true)
             setPrintKey((k) => k + 1)
           }}
-        />
+        >
+          <Photos
+            photo={photo}
+            from={from}
+            onChoose={choose}
+            onFile={chooseFile}
+          />
+        </Panel>
+        {dragging ? (
+          <p className={styles.drop}>{DROP_HINT}</p>
+        ) : null}
+        {notice ? (
+          <p role="status" className={styles.notice}>
+            {notice}
+          </p>
+        ) : null}
         {webgl ? null : (
           <p role="alert" className={styles.alert}>
             {WEBGL_MESSAGE}

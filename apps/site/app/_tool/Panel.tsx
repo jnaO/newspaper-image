@@ -1,4 +1,5 @@
 import type { PrintSettings } from 'newspaper-image/core'
+import type { ReactNode } from 'react'
 
 import { PRESETS } from '../presets'
 import { CONTROLS, type Control } from './controls'
@@ -23,6 +24,7 @@ interface PanelProps {
   onLeave: () => void
   onScrub: () => void
   onPrintIn: () => void
+  children?: ReactNode
 }
 
 // A range that belongs to the page, not to PrintSettings.
@@ -146,7 +148,8 @@ export function Panel({
   onReveal,
   onLeave,
   onScrub,
-  onPrintIn
+  onPrintIn,
+  children
 }: PanelProps) {
   return (
     <aside
@@ -188,6 +191,7 @@ export function Panel({
           Reset
         </button>
       </div>
+      {children}
       {CONTROLS.map((group) => (
         <section key={group.heading}>
           <h2>{group.heading}</h2>
