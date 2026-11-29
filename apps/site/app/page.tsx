@@ -1,10 +1,29 @@
+import type { Metadata } from 'next'
+
 import { SettingsTool } from './_tool/SettingsTool'
 import styles from './_tool/tool.module.css'
 import { Usage } from './_tool/Usage'
+import {
+  OPEN_GRAPH,
+  SOFTWARE_LD,
+  serializeLd
+} from './site'
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+  openGraph: { ...OPEN_GRAPH, url: '/' }
+}
 
 export default function Page() {
   return (
     <main className={styles.root}>
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: the payload is a constant with < escaped
+        dangerouslySetInnerHTML={{
+          __html: serializeLd(SOFTWARE_LD)
+        }}
+      />
       <SettingsTool />
       <Usage />
     </main>
