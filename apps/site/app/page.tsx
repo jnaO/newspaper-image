@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { SettingsTool } from './_tool/SettingsTool'
 import { KeysHint, TopBar } from './_tool/TopBar'
 import styles from './_tool/tool.module.css'
+import { PAIRING } from './_tool/typography'
 import { Usage } from './_tool/Usage'
 import {
   OPEN_GRAPH,
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <main className={styles.root}>
+    <main className={`${styles.root} ${PAIRING}`}>
       <script
         type="application/ld+json"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: the payload is a constant with < escaped
