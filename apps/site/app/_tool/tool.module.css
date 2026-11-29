@@ -1,30 +1,12 @@
-.pairingA {
-  --font-serif: var(--font-newsreader), Georgia, serif;
-  --code-size: 0.8em;
-  --font-condensed:
-    var(--font-noto-serif-display), Georgia, serif;
-  --condensed-wdth: 62.5;
-  --font-sans:
-    var(--font-libre-franklin), system-ui, sans-serif;
-}
-
-.pairingB,
-.root[data-fonts="b"] {
-  --font-serif: var(--font-roboto-serif), Georgia, serif;
-  --code-size: 0.84em;
-  --font-condensed:
-    var(--font-roboto-serif), Georgia, serif;
-  --condensed-wdth: 62;
-}
-
-.pairingC,
-.root[data-fonts="c"] {
+.pairingC {
   --font-serif:
     var(--font-libre-caslon-text), Georgia, serif;
   --code-size: 0.8em;
   --font-condensed:
     var(--font-instrument-serif), Georgia, serif;
   --condensed-wdth: 100;
+  --font-sans:
+    var(--font-libre-franklin), system-ui, sans-serif;
 }
 
 .root {

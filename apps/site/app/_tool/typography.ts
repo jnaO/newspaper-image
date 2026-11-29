@@ -1,26 +1,24 @@
 import {
   Instrument_Serif,
   Libre_Caslon_Text,
-  Libre_Franklin,
-  Newsreader,
-  Noto_Serif_Display,
-  Roboto_Serif
+  Libre_Franklin
 } from 'next/font/google'
 
 import styles from './tool.module.css'
 
-const newsreader = Newsreader({
+const libreCaslonText = Libre_Caslon_Text({
   subsets: ['latin'],
+  weight: ['400', '700'],
   style: ['normal', 'italic'],
-  axes: ['opsz'],
-  variable: '--font-newsreader',
+  variable: '--font-libre-caslon-text',
   display: 'swap'
 })
 
-const notoSerifDisplay = Noto_Serif_Display({
+const instrumentSerif = Instrument_Serif({
   subsets: ['latin'],
-  axes: ['wdth'],
-  variable: '--font-noto-serif-display',
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-instrument-serif',
   display: 'swap'
 })
 
@@ -30,41 +28,12 @@ const libreFranklin = Libre_Franklin({
   display: 'swap'
 })
 
-// Pairings (b) and (c) for the ?fonts trial (#67), removed before merge.
-const robotoSerif = Roboto_Serif({
-  subsets: ['latin'],
-  axes: ['opsz', 'wdth'],
-  variable: '--font-roboto-serif',
-  display: 'swap',
-  preload: false
-})
-
-const libreCaslonText = Libre_Caslon_Text({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-libre-caslon-text',
-  display: 'swap',
-  preload: false
-})
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ['latin'],
-  weight: '400',
-  style: ['normal', 'italic'],
-  variable: '--font-instrument-serif',
-  display: 'swap',
-  preload: false
-})
-
 // The class for <main>: each family's variable plus the pairing's
-// mapping onto --font-serif, --font-condensed and --font-sans
-// (tool.module.css .pairingA).
+// mapping onto --font-serif, --font-condensed, --font-sans and
+// --code-size (tool.module.css .pairingC).
 export const PAIRING = [
-  newsreader.variable,
-  notoSerifDisplay.variable,
-  libreFranklin.variable,
-  robotoSerif.variable,
   libreCaslonText.variable,
   instrumentSerif.variable,
-  styles.pairingA
+  libreFranklin.variable,
+  styles.pairingC
 ].join(' ')
