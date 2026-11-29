@@ -363,7 +363,7 @@
   pointer-events: auto;
 }
 
-/* The mask is the pill, its rounded bottom corners and the concave fillets beside its top. */
+/* The mask is the pill, its rounded bottom corners and the concave fillets beside its top. Adjacent mask layers overlap by 1px. */
 .links::before {
   content: "";
   position: absolute;
@@ -377,15 +377,19 @@
     transparent var(--round);
   --shape:
     radial-gradient(circle at 0 100%, var(--concave))
-    left top / var(--fillet) var(--fillet) no-repeat,
+    left top / calc(var(--fillet) + 1px) var(--fillet) no-repeat,
     radial-gradient(circle at 100% 100%, var(--concave))
-    right top / var(--fillet) var(--fillet) no-repeat,
+    right top / calc(var(--fillet) + 1px) var(--fillet) no-repeat,
     var(--solid) left var(--fillet) top 0 /
     calc(100% - 2 * var(--fillet))
-    calc(100% - var(--round)) no-repeat,
-    var(--solid) left calc(var(--fillet) + var(--round))
+    calc(100% - var(--round) + 1px) no-repeat,
+    var(--solid) left calc(
+      var(--fillet) +
+      var(--round) -
+      1px
+    )
     bottom 0 /
-    calc(100% - 2 * var(--fillet) - 2 * var(--round))
+    calc(100% - 2 * var(--fillet) - 2 * var(--round) + 2px)
     var(--round) no-repeat,
     radial-gradient(circle at 100% 0, var(--convex))
     left var(--fillet) bottom 0 / var(--round) var(--round)
