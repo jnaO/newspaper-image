@@ -781,16 +781,6 @@
     position: static;
   }
 
-  .preview {
-    max-height: none;
-  }
-
-  .code pre {
-    overflow: visible;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
   .panel {
     padding: 0 0 1rem;
   }
