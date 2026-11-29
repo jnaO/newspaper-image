@@ -5,8 +5,19 @@ import { useEffect, useRef, useState } from 'react'
 
 import { PHOTO_CREDIT } from '../site'
 import { usePrintSettings } from './printContext'
-import { scrollFade } from './scrollFade'
+import { scrollFadeWithin } from './scrollFade'
 import styles from './tool.module.css'
+
+// The nearest ancestor that scrolls on its own (a page of the
+// two-page spread), or null for the window.
+function scrollerOf(el: HTMLElement) {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const { overflowY } = getComputedStyle(p)
+    if (overflowY === 'auto' || overflowY === 'scroll')
+      return p
+  }
+  return null
+}
 
 export function ScrollDemo() {
   const figure = useRef<HTMLElement>(null)
@@ -15,24 +26,40 @@ export function ScrollDemo() {
 
   useEffect(() => {
     const update = () => {
-      const top =
-        figure.current?.getBoundingClientRect().top
-      if (top === undefined) return
-      const room =
-        document.documentElement.scrollHeight -
-        window.innerHeight -
-        window.scrollY
+      const el = figure.current
+      if (!el) return
+      const scroller = scrollerOf(el)
+      const view = scroller
+        ? {
+            top: scroller.getBoundingClientRect().top,
+            height: scroller.clientHeight,
+            scrollHeight: scroller.scrollHeight,
+            scrollTop: scroller.scrollTop
+          }
+        : {
+            top: 0,
+            height: window.innerHeight,
+            scrollHeight:
+              document.documentElement.scrollHeight,
+            scrollTop: window.scrollY
+          }
       setFade(
-        scrollFade(top, window.innerHeight, top - room)
+        scrollFadeWithin(
+          el.getBoundingClientRect().top,
+          view
+        )
       )
     }
     update()
-    window.addEventListener('scroll', update, {
+    document.addEventListener('scroll', update, {
+      capture: true,
       passive: true
     })
     window.addEventListener('resize', update)
     return () => {
-      window.removeEventListener('scroll', update)
+      document.removeEventListener('scroll', update, {
+        capture: true
+      })
       window.removeEventListener('resize', update)
     }
   }, [])

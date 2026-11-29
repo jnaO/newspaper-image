@@ -15,3 +15,23 @@ export function scrollFade(
     1
   )
 }
+
+export interface ScrollView {
+  // The scroller's top in client coordinates (0 for the window).
+  top: number
+  height: number
+  scrollHeight: number
+  scrollTop: number
+}
+
+// scrollFade for a figure whose client top is figureTop, inside a
+// scroller (the window or an element).
+export function scrollFadeWithin(
+  figureTop: number,
+  view: ScrollView
+) {
+  const top = figureTop - view.top
+  const room =
+    view.scrollHeight - view.height - view.scrollTop
+  return scrollFade(top, view.height, top - room)
+}
