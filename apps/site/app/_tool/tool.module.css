@@ -528,13 +528,14 @@
 }
 
 .masthead {
+  container-type: inline-size;
   padding-top: 3rem;
   text-align: center;
 }
 
 .nameplate {
   margin: 0;
-  font-size: clamp(2rem, 5.5vw, 7rem);
+  font-size: clamp(2rem, 5.6cqi, 7rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.015em;
