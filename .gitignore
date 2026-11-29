@@ -6,3 +6,5 @@ dist
 next-env.d.ts
 .worktrees/
 .DS_Store
+packages/newspaper-image/README.md
+packages/newspaper-image/LICENSE

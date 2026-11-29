@@ -3,13 +3,13 @@
 pnpm workspace: the `newspaper-image` npm package (a WebGL2 newspaper-print effect) and `apps/site`, a Next.js App Router app that consumes it through `workspace:*`.
 
 ```
-README.md                 the front page on GitHub and npm: install, usage, props, the settings table (readme.test.ts pins it to DEFAULT_SETTINGS), core API, notes; every link absolute
+README.md                 the front page on GitHub and npm (prepack copies it and LICENSE into packages/newspaper-image, where they are gitignored): install, usage, props, the settings table (readme.test.ts pins it to DEFAULT_SETTINGS), core API, notes; every link absolute
 package.json              private workspace root; scripts below; packageManager pins pnpm
 pnpm-workspace.yaml       packages/*, apps/*; allowBuilds
 biome.json                THE lint/format config for the whole repo; the `next` rule domain applies only under apps/site/**
 .github/workflows/ci.yml  on every pull_request (no branch filter) and push to main: install --frozen-lockfile, lint, test, build
 packages/newspaper-image/
-  package.json            exports "." → dist/index (React entry), "./core" → dist/core/index (framework-free); react is an optional peer; devDependencies react, react-dom (19.3.1), @types/react, @types/react-dom (19.3.0), jsdom
+  package.json            version, description, keywords, homepage, repository (url git+https://github.com/jnaO/newspaper-image.git, directory packages/newspaper-image; it must match the repo that builds a provenance publish), sideEffects false; scripts prepack (cp ../../README.md ../../LICENSE .) and prepublishOnly (pnpm -w lint && pnpm test && pnpm build); files ["dist"], and npm packs the copied README and LICENSE as well; exports "." → dist/index (React entry), "./core" → dist/core/index (framework-free); react is an optional peer; devDependencies react, react-dom (19.3.1), @types/react, @types/react-dom (19.3.0), jsdom
   tsconfig.json           tsc src → dist with declarations (jsx react-jsx); *.test.ts and *.test.tsx excluded
   vitest.config.ts        Node environment by default, src/**/*.test.{ts,tsx}; a DOM test opts in with a `// @vitest-environment jsdom` docblock
   src/index.ts            React entry, starts with 'use client': NewspaperImage, and the types NewspaperImageProps, PrintSettings, SettingsInput
