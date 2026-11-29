@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { FontsTrial } from './_tool/FontsTrial'
 import { Masthead } from './_tool/Masthead'
 import { SettingsTool } from './_tool/SettingsTool'
 import { TopBar } from './_tool/TopBar'
@@ -27,6 +28,7 @@ export default function Page() {
           __html: serializeLd(SOFTWARE_LD)
         }}
       />
+      <FontsTrial />
       <TopBar />
       <SettingsTool masthead={<Masthead />}>
         <Usage />

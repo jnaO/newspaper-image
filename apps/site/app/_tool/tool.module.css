@@ -7,6 +7,23 @@
     var(--font-libre-franklin), system-ui, sans-serif;
 }
 
+.pairingB,
+.root[data-fonts="b"] {
+  --font-serif: var(--font-roboto-serif), Georgia, serif;
+  --font-condensed:
+    var(--font-roboto-serif), Georgia, serif;
+  --condensed-wdth: 62;
+}
+
+.pairingC,
+.root[data-fonts="c"] {
+  --font-serif:
+    var(--font-libre-caslon-text), Georgia, serif;
+  --font-condensed:
+    var(--font-instrument-serif), Georgia, serif;
+  --condensed-wdth: 100;
+}
+
 .root {
   font-family: var(--font-serif);
 }
