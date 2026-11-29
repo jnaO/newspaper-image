@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { SettingsTool } from './_tool/SettingsTool'
+import { TopBar } from './_tool/TopBar'
 import styles from './_tool/tool.module.css'
 import { Usage } from './_tool/Usage'
 import {
@@ -24,6 +25,7 @@ export default function Page() {
           __html: serializeLd(SOFTWARE_LD)
         }}
       />
+      <TopBar />
       <SettingsTool />
       <Usage />
     </main>

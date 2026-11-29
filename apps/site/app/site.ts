@@ -3,6 +3,7 @@ export const REPO_URL =
   'https://github.com/jnaO/newspaper-image'
 export const NPM_URL =
   'https://www.npmjs.com/package/newspaper-image'
+export const AUTHOR_URL = 'https://jnao.se'
 
 export const TITLE = 'newspaper-image: settings tool'
 export const DESCRIPTION =
@@ -26,7 +27,7 @@ export const SOFTWARE_LD = {
   author: {
     '@type': 'Person',
     name: 'Jan',
-    url: 'https://jnao.se'
+    url: AUTHOR_URL
   }
 }
 

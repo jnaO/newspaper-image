@@ -1,4 +1,3 @@
-import { REPO_URL } from '../site'
 import { ScrollDemo } from './ScrollDemo'
 import styles from './tool.module.css'
 
@@ -85,12 +84,8 @@ export function Usage() {
 
       <footer className={styles.footer}>
         <p>
-          <a href={REPO_URL}>newspaper-image on GitHub</a>.
           The code is MIT licensed. The sample photos are ©
           Jan, all rights reserved.
-        </p>
-        <p>
-          <a href="https://jnao.se">jnao.se</a>
         </p>
       </footer>
     </>

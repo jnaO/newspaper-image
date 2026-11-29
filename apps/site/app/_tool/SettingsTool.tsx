@@ -233,9 +233,6 @@ export function SettingsTool() {
           fade={fade}
           printIn={printIn}
         />
-        <p className={styles.hint}>
-          H hides the panel · Space replays · S scrubs
-        </p>
         <Panel
           settings={settings}
           hidden={panelHidden}
