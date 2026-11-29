@@ -91,12 +91,7 @@
 
 .panel {
   --accent: orange;
-  position: sticky;
-  top: var(--bar);
   box-sizing: border-box;
-  max-height: calc(100dvh - var(--bar) - 0.75rem);
-  overflow: auto;
-  overscroll-behavior: contain;
   padding: 0 12px 10px;
   border-top: 3px solid var(--ink);
   border-bottom: 1px solid var(--rule);
@@ -225,9 +220,11 @@
   }
 
   .panel {
-    top: auto;
+    position: sticky;
     bottom: 0;
     max-height: 50dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
     z-index: 5;
     box-shadow: 0 -6px 16px -10px var(--ink);
   }
