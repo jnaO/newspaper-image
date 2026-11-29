@@ -31,7 +31,11 @@ apps/site/                Next.js check page (package name `site`, private); imp
   app/layout.tsx          root layout, globals.css; site metadata (metadataBase https://newspaper-image.jnao.se, title "newspaper-image: settings tool", description, openGraph)
   app/page.tsx            / (static): server component rendering SettingsTool, the settings tool
   app/_tool/              private folder (no route) holding the settings tool
-  app/_tool/SettingsTool.tsx  'use client': a 100dvh preview section holding NewspaperImage (src forest.jpg, fromSrc bg.jpg, position [0, 0.5], DEFAULT_SETTINGS); probes WebGL2 after mount on a detached canvas (released with WEBGL_lose_context) and shows a role="alert" without it
+  app/_tool/SettingsTool.tsx  'use client': the state owner. A 100dvh preview section holding NewspaperImage (src forest.jpg, fromSrc bg.jpg, position [0, 0.5], the full settings, starting at DEFAULT_SETTINGS) and the Panel; reads localStorage after mount (readStored) and writes it on every settings change; H toggles the panel unless the key is typed in an input or select; probes WebGL2 after mount on a detached canvas (released with WEBGL_lose_context) and shows a role="alert" without it
+  app/_tool/Panel.tsx     the prototype's dark floating panel (orange accent; the bottom half on narrow screens): a button per PRESETS entry and Reset, then per CONTROLS group a heading and a row per control (label, the setting's key name, the control, the value of a range)
+  app/_tool/controls.ts   CONTROLS (the prototype's SPEC as typed data: groups Look, Screen, Tone, Wear, Reveal, Fade; each PrintSettings key has exactly one control; page-control rows are not here), allControls(), inRange(control, value), applyPreset(current, preset) (assigns over the current settings, so keys a preset leaves out stay)
+  app/_tool/stored.ts     STORE_KEY ('newspaper-image-settings'), readStored(text) → a full PrintSettings over DEFAULT_SETTINGS keeping only known keys whose value the control accepts; bad JSON gives the defaults
+  app/_tool/*.test.ts     Vitest, Node environment, pure logic
   app/_tool/tool.module.css  the tool's styles
   app/check/page.tsx      /check: the print check (PrintCheck), title "newspaper-image print check", robots noindex. Not linked from /
   app/PrintCheck.tsx      'use client' check page, served at /check: a link to /component, scene switch (SCENES: site | images | prototype, plus grid: GRID_CELLS, each a PrintCanvas with create = createSharedPrinter and boxView), a "shared renderer" checkbox (site/images/prototype pass createSharedPrinter instead of createPrinter, keyed so the canvas is remade; checked and disabled in the grid), one button per prototype preset (setOverrides(preset), so keys a preset leaves out come from DEFAULT_SETTINGS), time/fade/press sliders, mode and fadeStyle selects, settle checkbox, Play (time 0 → totalMs by requestAnimationFrame), cell/angle/specks/sweepMs/mergeMs/ink/paper inputs through resolveSettings, a "Reset to defaults" button (DEFAULT_SETTINGS); an alert ("This browser can't show the print…") when a printer is null
@@ -44,6 +48,7 @@ apps/site/                Next.js check page (package name `site`, private); imp
   app/presets.ts          PRESETS: the print-raster prototype's six presets at 5e8a66b, verbatim (Partial<PrintSettings>; biome-ignore format keeps the prototype's layout). The settings tool (#7) reuses it
   app/siteArt.ts          copy of jnaose print.ts paintArt/artTop/pickArt/FADE/RESERVE_REM/LANDSCAPE/PORTRAIT at 5e8a66b, with /samples paths
   public/samples/         bg.jpg, forest.jpg, fireweed.jpg: the owner's photographs, all rights reserved, NOT covered by the MIT licence (NOTICE.txt)
+  vitest.config.ts        Node environment, app/**/*.test.ts
   AGENTS.md               written by `next dev`
 ```
 
@@ -60,7 +65,7 @@ Run from the repo root.
 
 - `pnpm install`
 - `pnpm lint`: `biome check` (lint, format, import order). Biome does not type-check; `pnpm build` does.
-- `pnpm test`: `pnpm -r test` (Vitest in `packages/newspaper-image`).
+- `pnpm test`: `pnpm -r test` (Vitest in `packages/newspaper-image` and `apps/site`; the site's `test` builds the package first, because CI tests before it builds and the site resolves the package through `dist`).
 - `pnpm build`: builds the package with `tsc`, then `next build` in `apps/site`.
 - `pnpm dev`: builds the package once, then runs `tsc --watch` and `next dev` in parallel.
 
