@@ -8,6 +8,30 @@ const svg = readFileSync(
   'utf8'
 )
 
+const shader = readFileSync(
+  new URL(
+    '../../../packages/newspaper-image/src/core/printShader.ts',
+    import.meta.url
+  ),
+  'utf8'
+)
+
+const plateHex = (plate: 'cc' | 'mm' | 'yy') => {
+  const line = shader.match(
+    new RegExp(
+      `col \\*= mix\\(vec3\\(1\\.\\), vec3\\(([^)]*)\\), ${plate}\\)`
+    )
+  )
+  const channels = (line?.[1] ?? '').split(',').map(Number)
+  return `#${channels
+    .map((c) =>
+      Math.round(c * 255)
+        .toString(16)
+        .padStart(2, '0')
+    )
+    .join('')}`
+}
+
 const circlesIn = (markup: string) =>
   markup.match(/<circle /g)?.length ?? 0
 
@@ -40,7 +64,11 @@ describe('icon.svg', () => {
   })
 
   it('overprints ten dots each in yellow, cyan and magenta', () => {
-    for (const fill of ['#ffed0d', '#00a8ed', '#eb148c']) {
+    for (const fill of [
+      plateHex('yy'),
+      plateHex('cc'),
+      plateHex('mm')
+    ]) {
       expect(circlesIn(group(fill))).toBe(10)
     }
   })
@@ -51,11 +79,24 @@ describe('icon.svg', () => {
 })
 
 describe('apple-icon.png', () => {
-  it('is 180 by 180 pixels', () => {
-    const png = readFileSync(
-      new URL('./apple-icon.png', import.meta.url)
+  const png = readFileSync(
+    new URL('./apple-icon.png', import.meta.url)
+  )
+
+  it('has the PNG signature', () => {
+    expect(png.subarray(0, 8)).toEqual(
+      Buffer.from([
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a
+      ])
     )
+  })
+
+  it('is 180 by 180 pixels', () => {
     expect(png.readUInt32BE(16)).toBe(180)
     expect(png.readUInt32BE(20)).toBe(180)
+  })
+
+  it('has no alpha channel', () => {
+    expect([0, 2]).toContain(png[25])
   })
 })
