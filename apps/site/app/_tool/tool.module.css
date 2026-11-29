@@ -916,7 +916,7 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding-top: 3rem;
+    padding-top: 2rem;
   }
 
   .topBar {
@@ -928,30 +928,54 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 2.5rem;
     padding-bottom: 0.9rem;
   }
 
   .folioLinks {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem 2rem;
-    font-family: var(--font-sans);
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.4;
+    width: 20rem;
   }
 
-  .folioLinks a,
-  .folioLinks a:visited {
+  .folioArt {
+    display: block;
+    align-self: center;
+    width: 7.5rem;
+    height: 7.5rem;
+  }
+
+  .entry {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .entry a,
+  .entry a:visited {
     color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
   }
 
-  .folioLinks a:hover,
-  .folioLinks a:focus-visible {
+  .entry a:hover,
+  .entry a:focus-visible {
     text-decoration: underline;
+  }
+
+  .leader {
+    flex: 1;
+    min-width: 1rem;
+    border-bottom: 1px dotted var(--ink-dim);
+  }
+
+  .entryNote {
+    font-size: 1rem;
+    font-style: italic;
+    white-space: nowrap;
   }
 
   .front:focus-visible,

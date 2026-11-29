@@ -9,15 +9,27 @@ const LINKS: {
   label: string
   icon: string
   wide?: boolean
+  note: string
 }[] = [
-  { href: REPO_URL, label: 'GitHub', icon: '\uF09B' },
+  {
+    href: REPO_URL,
+    label: 'GitHub',
+    icon: '\uF09B',
+    note: 'the source'
+  },
   {
     href: NPM_URL,
     label: 'npm',
     icon: '\uE71E',
-    wide: true
+    wide: true,
+    note: 'the package'
   },
-  { href: AUTHOR_URL, label: 'jnao.se', icon: MARK }
+  {
+    href: AUTHOR_URL,
+    label: 'jnao.se',
+    icon: MARK,
+    note: 'the author'
+  }
 ]
 
 function JnaoMark() {
@@ -63,19 +75,35 @@ function Icon({
 }
 
 // Rendered by TopBar and by Folio (Masthead.tsx); tool.module.css shows one of the two per layout.
+// With notes, each link is an index entry: the link, a dotted leader and its note.
 export function SiteLinks({
-  className
+  className,
+  notes = false
 }: {
   className: string
+  notes?: boolean
 }) {
   return (
     <nav className={className}>
-      {LINKS.map(({ href, label, icon, wide }) => (
-        <a key={href} href={href}>
-          <Icon icon={icon} wide={wide} />
-          {label}
-        </a>
-      ))}
+      {LINKS.map(({ href, label, icon, wide, note }) => {
+        const link = (
+          <a key={href} href={href}>
+            <Icon icon={icon} wide={wide} />
+            {label}
+          </a>
+        )
+        if (!notes) return link
+        return (
+          <p key={href} className={styles.entry}>
+            {link}
+            <span
+              className={styles.leader}
+              aria-hidden="true"
+            />
+            <span className={styles.entryNote}>{note}</span>
+          </p>
+        )
+      })}
     </nav>
   )
 }

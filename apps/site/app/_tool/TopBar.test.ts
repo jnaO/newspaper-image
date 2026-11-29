@@ -108,6 +108,14 @@ describe('Folio', () => {
     )
   })
 
+  it('notes each link outside its name and keeps the art decorative', () => {
+    expect(folio).toMatch(
+      /<\/a><span[^>]*aria-hidden="true"[^>]*><\/span><span[^>]*>the source<\/span>/
+    )
+    for (const img of folio.match(/<img[^>]*>/g) ?? [])
+      expect(img).toContain('alt=""')
+  })
+
   it('stays a <div>, never a <section>', () => {
     expect(folio).toMatch(/^<div /)
     expect(folio).not.toContain('<section')
