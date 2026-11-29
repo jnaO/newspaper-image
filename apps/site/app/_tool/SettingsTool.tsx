@@ -73,11 +73,13 @@ function useSpread() {
 }
 
 export function SettingsTool({
+  bar,
   masthead,
   folio,
   usage,
   children
 }: {
+  bar?: ReactNode
   masthead?: ReactNode
   folio?: ReactNode
   usage?: Record<ExportFormat, ReactNode>
@@ -267,6 +269,7 @@ export function SettingsTool({
       style={colours as CSSProperties}
     >
       <PrintContext value={settings}>
+        {bar}
         {/* biome-ignore lint/a11y/useSemanticElements: a <section> here breaks check-tool.cjs, which takes the preview as the first `main section` */}
         <div
           className={styles.front}
