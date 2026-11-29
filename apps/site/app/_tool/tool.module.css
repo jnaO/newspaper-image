@@ -1,7 +1,10 @@
 .root {
-  background: #000;
-  color: #eee;
   font-family: -apple-system, system-ui, sans-serif;
+}
+
+.paper {
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .preview {
@@ -353,30 +356,31 @@
 .formats button,
 .code button {
   padding: 5px 12px;
-  border: 1px solid #444;
+  border: 1px solid var(--ink-dim);
   border-radius: 5px;
-  background: #2a2a2e;
-  color: #eee;
+  background: transparent;
+  color: var(--ink);
   font-size: 13px;
   cursor: pointer;
 }
 
 .formats button:hover,
 .code button:hover {
-  background: #3a3a40;
+  background: var(--rule);
 }
 
 .formats button.on {
   border-color: orange;
-  color: orange;
+  background: orange;
+  color: #000;
 }
 
 .code pre {
   margin: 0 0 0.5rem;
   padding: 0.75rem;
   overflow: auto;
+  border: 1px solid var(--rule);
   border-radius: 8px;
-  background: rgba(18, 18, 20, 0.92);
   font-size: 13px;
   user-select: text;
 }
@@ -384,7 +388,7 @@
 .code p {
   min-height: 1.5em;
   margin: 0.25rem 0 0;
-  color: #999;
+  color: var(--ink-dim);
   font-size: 13px;
 }
 
@@ -412,7 +416,7 @@
 
 .demo figcaption {
   margin-top: 0.5rem;
-  color: #999;
+  color: var(--ink-dim);
   font-size: 13px;
 }
 
@@ -420,10 +424,11 @@
   max-width: 48rem;
   margin: 0 auto;
   padding: 2rem 1rem 3rem;
-  color: #999;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-dim);
   font-size: 13px;
 }
 
 .footer a {
-  color: #ccc;
+  color: var(--ink);
 }

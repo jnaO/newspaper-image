@@ -8,8 +8,10 @@ import {
   totalMs
 } from 'newspaper-image/core'
 import {
+  type CSSProperties,
   type DragEvent,
   type PointerEvent,
+  type ReactNode,
   useCallback,
   useEffect,
   useRef,
@@ -31,6 +33,7 @@ import {
   sampleSrc,
   type Which
 } from './Photos'
+import { pageColours } from './pageColours'
 import { keyAction, revealAt } from './playback'
 import { readStored, STORE_KEY } from './stored'
 import styles from './tool.module.css'
@@ -51,7 +54,11 @@ function hasWebGl2() {
   return true
 }
 
-export function SettingsTool() {
+export function SettingsTool({
+  children
+}: {
+  children?: ReactNode
+}) {
   const [webgl, setWebgl] = useState(true)
   useEffect(() => setWebgl(hasWebGl2()), [])
 
@@ -200,6 +207,17 @@ export function SettingsTool() {
     setReveal(clamp01((e.clientX - box.left) / box.width))
   }
 
+  const colours = pageColours(settings)
+  const paper = colours['--paper']
+  useEffect(() => {
+    const root = document.documentElement.style
+    const previous = root.backgroundColor
+    root.backgroundColor = paper
+    return () => {
+      root.backgroundColor = previous
+    }
+  }, [paper])
+
   const src = sampleSrc(photo) ?? ''
   const fromSrc = sampleSrc(from)
   const alt = isLocal(photo)
@@ -211,7 +229,10 @@ export function SettingsTool() {
     `t = ${Math.round(reveal * total)} / ${Math.round(total)} ms`
 
   return (
-    <>
+    <div
+      className={styles.paper}
+      style={colours as CSSProperties}
+    >
       {/* biome-ignore lint/a11y/noStaticElementInteractions: a drop target for image files */}
       <section
         className={styles.preview}
@@ -305,6 +326,7 @@ export function SettingsTool() {
         )}
       </section>
       <Export settings={settings} />
-    </>
+      {children}
+    </div>
   )
 }

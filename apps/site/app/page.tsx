@@ -27,8 +27,9 @@ export default function Page() {
       />
       <TopBar />
       <KeysHint />
-      <SettingsTool />
-      <Usage />
+      <SettingsTool>
+        <Usage />
+      </SettingsTool>
     </main>
   )
 }
