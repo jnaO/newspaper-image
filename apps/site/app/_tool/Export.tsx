@@ -1,6 +1,7 @@
 import type { PrintSettings } from 'newspaper-image/core'
 import { useState } from 'react'
 
+import { Art } from './Art'
 import { COPY_FAILED, copyText } from './clipboard'
 import {
   type ExportFormat,
@@ -60,6 +61,7 @@ export function Export({
         Save this as {file} next to your component, then
         pass it as the settings prop.
       </p>
+      <Art sample="bg" />
       <div className={styles.formats}>
         {FORMATS.map((f) => (
           <button

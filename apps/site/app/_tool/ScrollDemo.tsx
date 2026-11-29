@@ -3,19 +3,28 @@
 import { NewspaperImage } from 'newspaper-image'
 import { useEffect, useRef, useState } from 'react'
 
+import { PHOTO_HOLDER } from '../site'
+import { usePrintSettings } from './printContext'
 import { scrollFade } from './scrollFade'
 import styles from './tool.module.css'
 
 export function ScrollDemo() {
   const figure = useRef<HTMLElement>(null)
   const [fade, setFade] = useState(0)
+  const settings = usePrintSettings()
 
   useEffect(() => {
     const update = () => {
       const top =
         figure.current?.getBoundingClientRect().top
-      if (top !== undefined)
-        setFade(scrollFade(top, window.innerHeight))
+      if (top === undefined) return
+      const room =
+        document.documentElement.scrollHeight -
+        window.innerHeight -
+        window.scrollY
+      setFade(
+        scrollFade(top, window.innerHeight, top - room)
+      )
     }
     update()
     window.addEventListener('scroll', update, {
@@ -34,10 +43,14 @@ export function ScrollDemo() {
         className={styles.demoImage}
         src="/samples/fireweed.jpg"
         alt="Fireweed, printed as newsprint and fading to the clean photo as you scroll"
+        settings={settings}
         fade={fade}
       />
       <figcaption>
         Scroll to see the print fade to the clean photo.
+        <span className={styles.credit}>
+          Photo © {PHOTO_HOLDER}
+        </span>
       </figcaption>
     </figure>
   )

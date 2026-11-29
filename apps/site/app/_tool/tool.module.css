@@ -460,13 +460,33 @@
 }
 
 .demo {
+  max-width: 24rem;
   margin: 1rem 0 0;
 }
 
 .demoImage {
   display: block;
-  width: min(100%, 24rem);
+  width: 100%;
   aspect-ratio: 901 / 1600;
+}
+
+.art {
+  margin: 1rem 0 1.25rem;
+}
+
+.artImage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.art .credit,
+.demo .credit {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--ink-dim);
+  font-family: var(--font-sans);
+  text-align: right;
 }
 
 .demo figcaption {
