@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -54,5 +55,92 @@ describe('Usage footer', () => {
     const html = renderToStaticMarkup(createElement(Usage))
     expect(html).not.toContain(REPO_URL)
     expect(html).not.toContain(AUTHOR_URL)
+  })
+})
+
+const css = readFileSync(
+  new URL('./tool.module.css', import.meta.url),
+  'utf8'
+).replace(/\/\*[\s\S]*?\*\//g, '')
+
+function declarations(selector: string) {
+  return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, selectors]) =>
+      selectors
+        .split(',')
+        .map((s) => s.trim())
+        .includes(selector)
+    )
+    .map(([, , body]) =>
+      body
+        .replace(/\s+/g, ' ')
+        .replace(/\( /g, '(')
+        .replace(/ \)/g, ')')
+    )
+    .join(' ')
+}
+
+function value(body: string, property: string) {
+  return body.match(
+    new RegExp(`(?:^|[;{\\s])${property}:\\s*([^;]+);`)
+  )?.[1]
+}
+
+describe('TopBar glass', () => {
+  const glass = declarations('.links::before')
+
+  it('blurs behind the pill and its corners in one layer', () => {
+    expect(value(glass, 'backdrop-filter')).toMatch(
+      /blur\(/
+    )
+    expect(value(glass, '-webkit-backdrop-filter')).toBe(
+      value(glass, 'backdrop-filter')
+    )
+    expect(value(glass, 'background')).toMatch(
+      /^color-mix\(in srgb, var\(--paper\) \d+%, transparent\)$/
+    )
+    expect(value(glass, 'inset')).toBe(
+      '0 calc(-1 * var(--fillet))'
+    )
+  })
+
+  it('cuts the shape with a mask in both syntaxes', () => {
+    expect(value(glass, 'mask')).toBeDefined()
+    expect(value(glass, '-webkit-mask')).toBe(
+      value(glass, 'mask')
+    )
+  })
+
+  it('leaves no backdrop root between the glass and the page', () => {
+    expect(
+      value(declarations('.links'), 'background')
+    ).toBeUndefined()
+    for (const selector of [
+      '.root',
+      '.paper',
+      '.topBar',
+      '.links'
+    ])
+      for (const property of [
+        'backdrop-filter',
+        '-webkit-backdrop-filter',
+        'filter',
+        'opacity',
+        'mask',
+        '-webkit-mask',
+        'clip-path',
+        'mix-blend-mode',
+        'will-change'
+      ])
+        expect(
+          value(declarations(selector), property),
+          `${selector} ${property}`
+        ).toBeUndefined()
+  })
+
+  it('sets the links in the page ink', () => {
+    expect(value(declarations('.topBar'), 'color')).toBe(
+      'var(--ink)'
+    )
   })
 })

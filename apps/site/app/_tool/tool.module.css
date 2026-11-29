@@ -344,54 +344,83 @@
   justify-content: center;
   margin: 0;
   padding: 0 14px;
-  color: #fff;
+  color: var(--ink);
   font-size: 12px;
   line-height: 1.4;
   pointer-events: none;
 }
 
+/* ::before is the glass. An element with a backdrop-filter is a backdrop root for its descendants. */
 .links {
   display: flex;
   gap: 0.25em;
-  --island: rgba(18, 18, 20, 0.92);
   --fillet: 12px;
+  --round: 16px;
   position: relative;
   padding: 4px 12px;
-  border-radius: 0 0 16px 16px;
-  background: var(--island);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  border-radius: 0 0 var(--round) var(--round);
+  box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.18);
   pointer-events: auto;
 }
 
-.links::before,
-.links::after {
+/* The mask is the pill, its rounded bottom corners and the concave fillets beside its top. */
+.links::before {
   content: "";
   position: absolute;
-  top: 0;
-  width: var(--fillet);
-  height: var(--fillet);
+  inset: 0 calc(-1 * var(--fillet));
+  --solid: linear-gradient(#000 0 0);
+  --concave:
+    transparent calc(var(--fillet) - 0.5px),
+    #000 var(--fillet);
+  --convex:
+    #000 calc(var(--round) - 0.5px),
+    transparent var(--round);
+  --shape:
+    radial-gradient(circle at 0 100%, var(--concave))
+    left top / var(--fillet) var(--fillet) no-repeat,
+    radial-gradient(circle at 100% 100%, var(--concave))
+    right top / var(--fillet) var(--fillet) no-repeat,
+    var(--solid) left var(--fillet) top 0 /
+    calc(100% - 2 * var(--fillet))
+    calc(100% - var(--round)) no-repeat,
+    var(--solid) left calc(var(--fillet) + var(--round))
+    bottom 0 /
+    calc(100% - 2 * var(--fillet) - 2 * var(--round))
+    var(--round) no-repeat,
+    radial-gradient(circle at 100% 0, var(--convex))
+    left var(--fillet) bottom 0 / var(--round) var(--round)
+    no-repeat,
+    radial-gradient(circle at 0 0, var(--convex))
+    right var(--fillet) bottom 0 / var(--round) var(--round)
+    no-repeat;
+  background: color-mix(
+    in srgb,
+    var(--paper) 62%,
+    transparent
+  );
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-mask: var(--shape);
+  mask: var(--shape);
+  pointer-events: none;
 }
 
-.links::before {
-  right: 100%;
-  background: radial-gradient(
-    circle at 0 100%,
-    transparent calc(var(--fillet) - 0.5px),
-    var(--island) var(--fillet)
-  );
-}
-
-.links::after {
-  left: 100%;
-  background: radial-gradient(
-    circle at 100% 100%,
-    transparent calc(var(--fillet) - 0.5px),
-    var(--island) var(--fillet)
-  );
+@supports not (
+    (backdrop-filter: blur(1px)) or
+    (-webkit-backdrop-filter: blur(1px))
+  ) {
+  .links::before {
+    background: color-mix(
+      in srgb,
+      var(--paper) 94%,
+      transparent
+    );
+  }
 }
 
 .links a,
 .links a:visited {
+  position: relative;
   display: inline-flex;
   align-items: center;
   padding: 2px 9px;
