@@ -102,6 +102,16 @@ describe('keyAction', () => {
     expect(keyAction('S', 'DIV')).toBe('scrub')
   })
 
+  it('maps Shift+Space to the leave', () => {
+    expect(keyAction(' ', 'DIV', true)).toBe('leave')
+    expect(keyAction(' ', 'DIV', false)).toBe('replay')
+  })
+
+  it('keeps H and S with Shift held', () => {
+    expect(keyAction('H', 'DIV', true)).toBe('hide')
+    expect(keyAction('S', 'DIV', true)).toBe('scrub')
+  })
+
   it('ignores other keys', () => {
     expect(keyAction('x', 'DIV')).toBeNull()
     expect(keyAction('Enter', 'DIV')).toBeNull()
@@ -111,12 +121,14 @@ describe('keyAction', () => {
     for (const tag of ['INPUT', 'SELECT', 'TEXTAREA']) {
       expect(keyAction('h', tag)).toBeNull()
       expect(keyAction(' ', tag)).toBeNull()
+      expect(keyAction(' ', tag, true)).toBeNull()
       expect(keyAction('s', tag)).toBeNull()
     }
   })
 
   it('leaves Space on a button to the button', () => {
     expect(keyAction(' ', 'BUTTON')).toBeNull()
+    expect(keyAction(' ', 'BUTTON', true)).toBeNull()
     expect(keyAction('h', 'BUTTON')).toBe('hide')
   })
 

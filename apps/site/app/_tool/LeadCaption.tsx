@@ -12,7 +12,8 @@ export function LeadCaption({
     <figcaption className={styles.caption}>
       <span className={styles.keys}>
         Press H to clear the panel · Space to run the press
-        again · S to scrub by hand
+        again · Shift+Space to run it back · S to scrub by
+        hand
       </span>
       {credit ? (
         <span className={styles.credit}>
