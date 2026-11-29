@@ -26,7 +26,7 @@
 
 .band {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
   align-items: start;
   gap: 1.5rem;
   padding-top: 1.25rem;
@@ -91,6 +91,7 @@
 
 .panel {
   --accent: orange;
+  container-type: inline-size;
   box-sizing: border-box;
   padding: 0 12px 10px;
   border-top: 3px solid var(--ink);
@@ -533,7 +534,7 @@
 
 .nameplate {
   margin: 0;
-  font-size: clamp(2rem, 7vw, 4.5rem);
+  font-size: clamp(2rem, 5.5vw, 7rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.015em;
@@ -649,9 +650,13 @@
 .front,
 .back {
   min-width: 0;
-  max-width: 84rem;
-  margin: 0 auto;
-  padding: 0 1rem;
+  padding: 0 clamp(1rem, 3vw, 4rem);
+}
+
+.story > p,
+.story > ul,
+.export p {
+  max-width: 42rem;
 }
 
 .export > div {
@@ -668,11 +673,6 @@
 }
 
 @media (min-width: 64rem) {
-  .front,
-  .back {
-    padding: 0 1.5rem;
-  }
-
   .export {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -686,10 +686,7 @@
   }
 
   .second {
-    grid-template-columns: minmax(0, 1fr) minmax(
-        16rem,
-        22rem
-      );
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
     grid-template-rows: auto auto auto 1fr;
   }
 
@@ -720,7 +717,7 @@
     max-width: none;
     height: 100dvh;
     margin: 0;
-    padding: 0 max(3rem, calc((100% - 84rem) / 2));
+    padding: 0 clamp(2rem, 3vw, 4rem);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -746,32 +743,7 @@
   }
 
   .panel {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: 1.5rem;
     padding: 0 0 1rem;
-  }
-
-  .panel .buttons button {
-    flex: 0 0 auto;
-    padding: 5px 10px;
-  }
-
-  .readout {
-    min-width: 10em;
-    margin: 0;
-  }
-
-  .groups {
-    flex: 1 0 100%;
-    columns: 4;
-    column-gap: 2rem;
-    column-rule: 1px solid var(--rule);
-  }
-
-  .groups > section {
-    break-inside: avoid;
   }
 }
 
@@ -779,5 +751,33 @@
   .export > div:first-child {
     position: sticky;
     top: var(--bar);
+  }
+}
+
+/* The rail lays itself out by its own width. */
+
+.groups > section {
+  break-inside: avoid;
+}
+
+@container (min-width: 34rem) {
+  .panelBody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 1.5rem;
+  }
+
+  .groups {
+    grid-column: 1 / -1;
+    columns: 2;
+    column-gap: 1.5rem;
+    column-rule: 1px solid var(--rule);
+  }
+}
+
+@container (min-width: 60rem) {
+  .groups {
+    columns: 4;
   }
 }
