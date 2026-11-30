@@ -959,14 +959,32 @@
     height: 100cqh;
   }
 
+  /* --logo is the band's height less the other parts of an entry, each set from these properties below. */
   .entry {
-    --logo: calc(100cqh - 3.75rem);
+    --inset: 0.5rem;
+    --logo-gap: 0.25rem;
+    --name-size: 0.9375rem;
+    --name-leading: 1.2;
+    --note-gap: 0.15rem;
+    --note-size: 1rem;
+    --note-leading: 1.3;
+    --logo: calc(
+      100cqh -
+      2 *
+      var(--inset) -
+      var(--logo-gap) -
+      var(--name-size) *
+      var(--name-leading) -
+      var(--note-gap) -
+      var(--note-size) *
+      var(--note-leading)
+    );
     position: relative;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
     margin: 0;
-    padding: 0.5rem 1rem;
+    padding: var(--inset) 1rem;
   }
 
   /* The link's hit area is the whole entry. */
@@ -982,6 +1000,7 @@
   }
 
   .entry:has(a:focus-visible) {
+    z-index: 1;
     outline: 2px solid var(--ink);
     outline-offset: -2px;
   }
@@ -993,17 +1012,20 @@
     flex-direction: column;
     justify-content: space-between;
     align-items: flex-start;
+    gap: var(--logo-gap);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 0.9375rem;
+    font-size: var(--name-size);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: var(--name-leading);
     text-decoration: none;
     white-space: nowrap;
   }
 
-  .entry a:focus-visible {
-    outline: none;
+  @supports selector(:has(a)) {
+    .entry a:focus-visible {
+      outline: none;
+    }
   }
 
   .entry .icon {
@@ -1029,10 +1051,10 @@
   }
 
   .entryNote {
-    margin-top: 0.15rem;
-    font-size: 1rem;
+    margin-top: var(--note-gap);
+    font-size: var(--note-size);
     font-style: italic;
-    line-height: 1.3;
+    line-height: var(--note-leading);
   }
 
   .front:focus-visible,

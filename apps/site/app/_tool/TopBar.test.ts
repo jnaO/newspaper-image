@@ -314,6 +314,25 @@ describe('One set of links per layout', () => {
     ).toMatch(/^0(px|rem)$/)
   })
 
+  it("keeps a band link's own focus outline where :has() is unsupported", () => {
+    const has = block('@supports selector(:has(a))')
+    expect(
+      value(
+        declarations('.entry a:focus-visible', has),
+        'outline'
+      )
+    ).toBe('none')
+    expect(
+      value(
+        declarations(
+          '.entry a:focus-visible',
+          css.replace(has, '')
+        ),
+        'outline'
+      )
+    ).toBeUndefined()
+  })
+
   it("sizes page 2's band from the shared row, not from its content", () => {
     expect(
       value(
