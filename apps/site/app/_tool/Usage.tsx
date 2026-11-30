@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 
 import { PHOTO_HOLDER } from '../site'
 import { Code } from './Code'
-import { SiteIcon } from './Masthead'
 import { ScrollDemo } from './ScrollDemo'
+import { SiteIcon } from './SiteIcon'
 import styles from './tool.module.css'
 
 const STORIES = [
