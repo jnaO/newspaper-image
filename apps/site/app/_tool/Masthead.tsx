@@ -3,22 +3,23 @@ import { SiteLinks } from './TopBar'
 import styles from './tool.module.css'
 
 // The band over the second page of the two-page spread, as tall as the
-// Masthead's row: the site links, the site icon, then the running head;
-// hidden in the other layouts.
+// Masthead's row: the site links and the site icon, then the running
+// head; hidden in the other layouts.
 export function Folio() {
   return (
     <div className={styles.folio}>
       <div className={styles.folioBand}>
-        <SiteLinks className={styles.folioLinks} notes />
-        {/* biome-ignore lint/performance/noImgElement: app/icon.svg is served as-is at /icon.svg */}
-        <img
-          className={styles.folioArt}
-          src="/icon.svg"
-          alt=""
-          loading="lazy"
-          width={16}
-          height={16}
-        />
+        <SiteLinks className={styles.folioLinks} notes>
+          {/* biome-ignore lint/performance/noImgElement: app/icon.svg is served as-is at /icon.svg */}
+          <img
+            className={styles.folioArt}
+            src="/icon.svg"
+            alt=""
+            loading="lazy"
+            width={16}
+            height={16}
+          />
+        </SiteLinks>
       </div>
       <p className={styles.meta} aria-hidden="true">
         {TITLE} · Second page · How to use it

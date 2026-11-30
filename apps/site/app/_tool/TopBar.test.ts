@@ -116,6 +116,16 @@ describe('Folio', () => {
       expect(img).toContain('alt=""')
   })
 
+  it('sets the icon in the nav after the three links', () => {
+    const nav = folio.slice(
+      folio.indexOf('<nav'),
+      folio.indexOf('</nav>')
+    )
+    expect(nav.lastIndexOf('<img')).toBeGreaterThan(
+      nav.lastIndexOf('</p>')
+    )
+  })
+
   it('stays a <div>, never a <section>', () => {
     expect(folio).toMatch(/^<div /)
     expect(folio).not.toContain('<section')

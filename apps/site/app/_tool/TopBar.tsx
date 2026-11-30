@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { AUTHOR_URL, NPM_URL, REPO_URL } from '../site'
 import { MARK_PLATES } from './markPlates'
 import styles from './tool.module.css'
@@ -75,13 +77,16 @@ function Icon({
 }
 
 // Rendered by TopBar and by Folio (Masthead.tsx); tool.module.css shows one of the two per layout.
-// With notes, each link is an entry: the link, then its note.
+// With notes, each link is an entry: the link, then its note. Children
+// render after the links.
 export function SiteLinks({
   className,
-  notes = false
+  notes = false,
+  children
 }: {
   className: string
   notes?: boolean
+  children?: ReactNode
 }) {
   return (
     <nav className={className}>
@@ -100,6 +105,7 @@ export function SiteLinks({
           </p>
         )
       })}
+      {children}
     </nav>
   )
 }

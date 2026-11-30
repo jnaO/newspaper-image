@@ -924,49 +924,63 @@
     display: none;
   }
 
-  /* --cut is the height of .nameplate, .tagline's top margin and two .tagline lines; it follows their sizes. */
+  /* --cut plus .folioBand's bottom padding is the height of .nameplate, .tagline's margins and two .tagline lines; it follows their sizes. */
   .folioBand {
-    --cut: calc(
-      clamp(2rem, 5.6cqi, 7rem) +
-      0.6rem +
-      3.0375rem
-    );
-    position: relative;
-    padding-bottom: 0.9rem;
+    --cut: calc(clamp(2rem, 5.6cqi, 7rem) + 3.2875rem);
+    padding-bottom: 1.25rem;
   }
 
   .folioLinks {
+    --hairline: linear-gradient(var(--rule), var(--rule));
     display: grid;
-    grid-template-columns:
-      minmax(0, 1fr) minmax(0, 1fr)
-      calc((100% - 2rem) / 3);
-    column-gap: 2rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    height: var(--cut);
+    background:
+      var(--hairline) 25% 0 / 1px 100% no-repeat,
+      var(--hairline) 50% 0 / 1px 100% no-repeat,
+      var(--hairline) 75% 0 / 1px 100% no-repeat;
   }
 
   .folioArt {
-    position: absolute;
-    top: 0;
-    right: 0;
     display: block;
+    justify-self: end;
     width: var(--cut);
     height: var(--cut);
   }
 
   .entry {
     --logo: calc(var(--cut) * 0.5);
+    position: relative;
+    isolation: isolate;
+    justify-self: start;
     display: flex;
     flex-direction: column;
-    height: var(--cut);
     margin: 0;
   }
 
   .entry + .entry {
-    padding-left: 2rem;
-    border-left: 1px solid var(--rule);
+    margin-left: 2rem;
   }
 
-  .entry:last-child {
-    padding-right: calc(var(--cut) + 2rem);
+  /* The panel and the link's hit area both cover the entry and 0.75rem/1rem around it. */
+  .entry::before,
+  .entry a::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem -1rem;
+  }
+
+  .entry::before {
+    z-index: -1;
+  }
+
+  .entry:has(a:hover)::before,
+  .entry:has(a:focus-visible)::before {
+    background: var(--code-bg);
+  }
+
+  .entry:has(a:focus-visible)::before {
+    outline: 2px solid var(--ink);
   }
 
   .entry a,
@@ -985,9 +999,8 @@
     white-space: nowrap;
   }
 
-  .entry a:hover,
   .entry a:focus-visible {
-    text-decoration: underline;
+    outline: none;
   }
 
   .entry .icon {
