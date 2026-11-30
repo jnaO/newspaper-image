@@ -138,6 +138,19 @@ describe('Usage footer', () => {
     expect(html).not.toContain(REPO_URL)
     expect(html).not.toContain(AUTHOR_URL)
   })
+
+  it('ends with the site icon, decorative, from the same source as the band', () => {
+    const html = renderToStaticMarkup(createElement(Usage))
+    const footer = html.slice(html.lastIndexOf('<footer'))
+    const icons = footer.match(/<img[^>]*>/g) ?? []
+    expect(icons).toHaveLength(1)
+    expect(icons[0]).toContain('alt=""')
+    expect(icons[0]).toContain('src="/icon.svg"')
+    expect(footer.lastIndexOf('<img')).toBeGreaterThan(
+      footer.lastIndexOf('</p>')
+    )
+    expect(folio).toContain('src="/icon.svg"')
+  })
 })
 
 const read = (file: string) =>
@@ -344,6 +357,15 @@ describe('One set of links per layout', () => {
       value(declarations('.folioBand', spread), 'flex')
     ).toBe('1')
     expect(spread).not.toContain('--cut')
+  })
+
+  it('shows the page-end icon only outside the spread', () => {
+    expect(
+      value(declarations('.endIcon', spread), 'display')
+    ).toBe('none')
+    expect(
+      value(declarations('.endIcon', outside), 'display')
+    ).toBe('block')
   })
 
   it('shows the folio only on the spread', () => {

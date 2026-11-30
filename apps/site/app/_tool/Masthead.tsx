@@ -2,6 +2,26 @@ import { DESCRIPTION, TITLE } from '../site'
 import { SiteLinks } from './TopBar'
 import styles from './tool.module.css'
 
+// The site icon, app/icon.svg, as decoration; lazy, so a copy hidden
+// with display: none is not fetched.
+export function SiteIcon({
+  className
+}: {
+  className: string
+}) {
+  return (
+    // biome-ignore lint/performance/noImgElement: app/icon.svg is served as-is at /icon.svg
+    <img
+      className={className}
+      src="/icon.svg"
+      alt=""
+      loading="lazy"
+      width={16}
+      height={16}
+    />
+  )
+}
+
 // The band over the second page of the two-page spread, as tall as the
 // Masthead's row: the site links and the site icon, then the running
 // head; hidden in the other layouts.
@@ -10,15 +30,7 @@ export function Folio() {
     <div className={styles.folio}>
       <div className={styles.folioBand}>
         <SiteLinks className={styles.folioLinks} notes>
-          {/* biome-ignore lint/performance/noImgElement: app/icon.svg is served as-is at /icon.svg */}
-          <img
-            className={styles.folioArt}
-            src="/icon.svg"
-            alt=""
-            loading="lazy"
-            width={16}
-            height={16}
-          />
+          <SiteIcon className={styles.folioArt} />
         </SiteLinks>
       </div>
       <p className={styles.meta} aria-hidden="true">

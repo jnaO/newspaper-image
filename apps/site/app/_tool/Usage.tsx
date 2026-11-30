@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { PHOTO_HOLDER } from '../site'
 import { Code } from './Code'
+import { SiteIcon } from './Masthead'
 import { ScrollDemo } from './ScrollDemo'
 import styles from './tool.module.css'
 
@@ -190,6 +191,7 @@ export function Usage() {
           {PHOTO_HOLDER}, all rights reserved.
         </p>
         <p>That concludes this edition. — 30 —</p>
+        <SiteIcon className={styles.endIcon} />
       </footer>
     </>
   )
