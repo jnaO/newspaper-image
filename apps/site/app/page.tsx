@@ -29,8 +29,8 @@ export default function Page() {
           __html: serializeLd(SOFTWARE_LD)
         }}
       />
-      <TopBar />
       <SettingsTool
+        bar={<TopBar />}
         masthead={<Masthead />}
         folio={<Folio />}
         usage={{

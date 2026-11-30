@@ -34,7 +34,7 @@ import {
   sampleSrc,
   type Which
 } from './Photos'
-import { pageColours } from './pageColours'
+import { themeVariables } from './pageColours'
 import { keyAction, revealAt } from './playback'
 import { PrintContext } from './printContext'
 import { readStored, STORE_KEY } from './stored'
@@ -73,11 +73,13 @@ function useSpread() {
 }
 
 export function SettingsTool({
+  bar,
   masthead,
   folio,
   usage,
   children
 }: {
+  bar?: ReactNode
   masthead?: ReactNode
   folio?: ReactNode
   usage?: Record<ExportFormat, ReactNode>
@@ -233,16 +235,23 @@ export function SettingsTool({
   }
 
   const spread = useSpread()
-  const colours = pageColours(settings)
-  const paper = colours['--paper']
+  const colours = themeVariables(settings)
+  const light = colours['--light-paper']
+  const dark = colours['--dark-paper']
   useEffect(() => {
     const root = document.documentElement.style
-    const previous = root.backgroundColor
-    root.backgroundColor = paper
+    const previous = [
+      root.backgroundColor,
+      root.colorScheme
+    ]
+    root.colorScheme = 'light dark'
+    // An engine without light-dark() ignores the second assignment.
+    root.backgroundColor = light
+    root.backgroundColor = `light-dark(${light}, ${dark})`
     return () => {
-      root.backgroundColor = previous
+      ;[root.backgroundColor, root.colorScheme] = previous
     }
-  }, [paper])
+  }, [light, dark])
 
   const src = sampleSrc(photo) ?? ''
   const fromSrc = sampleSrc(from)
@@ -260,6 +269,7 @@ export function SettingsTool({
       style={colours as CSSProperties}
     >
       <PrintContext value={settings}>
+        {bar}
         {/* biome-ignore lint/a11y/useSemanticElements: a <section> here breaks check-tool.cjs, which takes the preview as the first `main section` */}
         <div
           className={styles.front}

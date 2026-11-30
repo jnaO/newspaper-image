@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { AUTHOR_URL, NPM_URL, REPO_URL } from '../site'
 import { MARK_PLATES } from './markPlates'
 import styles from './tool.module.css'
@@ -9,15 +11,27 @@ const LINKS: {
   label: string
   icon: string
   wide?: boolean
+  note: string
 }[] = [
-  { href: REPO_URL, label: 'GitHub', icon: '\uF09B' },
+  {
+    href: REPO_URL,
+    label: 'GitHub',
+    icon: '\uF09B',
+    note: 'the source'
+  },
   {
     href: NPM_URL,
     label: 'npm',
     icon: '\uE71E',
-    wide: true
+    wide: true,
+    note: 'the package'
   },
-  { href: AUTHOR_URL, label: 'jnao.se', icon: MARK }
+  {
+    href: AUTHOR_URL,
+    label: 'jnao.se',
+    icon: MARK,
+    note: 'the author'
+  }
 ]
 
 function JnaoMark() {
@@ -62,17 +76,44 @@ function Icon({
   )
 }
 
-export function TopBar() {
+// Rendered by TopBar and by Folio (Masthead.tsx); tool.module.css shows one of the two per layout.
+// With notes, each link is an entry: the link, then its note. Children
+// render after the links.
+export function SiteLinks({
+  className,
+  notes = false,
+  children
+}: {
+  className: string
+  notes?: boolean
+  children?: ReactNode
+}) {
   return (
-    <header className={styles.topBar}>
-      <nav className={styles.links}>
-        {LINKS.map(({ href, label, icon, wide }) => (
+    <nav className={className}>
+      {LINKS.map(({ href, label, icon, wide, note }) => {
+        const link = (
           <a key={href} href={href}>
             <Icon icon={icon} wide={wide} />
             {label}
           </a>
-        ))}
-      </nav>
+        )
+        if (!notes) return link
+        return (
+          <p key={href} className={styles.entry}>
+            {link}
+            <span className={styles.entryNote}>{note}</span>
+          </p>
+        )
+      })}
+      {children}
+    </nav>
+  )
+}
+
+export function TopBar() {
+  return (
+    <header className={styles.topBar}>
+      <SiteLinks className={styles.links} />
     </header>
   )
 }

@@ -1,12 +1,20 @@
 import { DESCRIPTION, TITLE } from '../site'
+import { SiteIcon } from './SiteIcon'
+import { SiteLinks } from './TopBar'
 import styles from './tool.module.css'
 
-// The running head over the second page of the two-page spread, as
-// tall as the Masthead's row; hidden in the other layouts.
+// The band over the second page of the two-page spread, as tall as the
+// Masthead's row: the site links and the site icon, then the running
+// head; hidden in the other layouts.
 export function Folio() {
   return (
-    <div className={styles.folio} aria-hidden="true">
-      <p className={styles.meta}>
+    <div className={styles.folio}>
+      <div className={styles.folioBand}>
+        <SiteLinks className={styles.folioLinks} notes>
+          <SiteIcon className={styles.folioArt} />
+        </SiteLinks>
+      </div>
+      <p className={styles.meta} aria-hidden="true">
         {TITLE} · Second page · How to use it
       </p>
     </div>
