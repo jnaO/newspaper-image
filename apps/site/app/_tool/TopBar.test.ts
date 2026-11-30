@@ -313,6 +313,9 @@ function block(at: string) {
   return ''
 }
 
+const WIDE_FOOTER =
+  '@media (min-width: 43.75rem) and (max-width: 149.99rem)'
+
 describe('One set of links per layout', () => {
   const spread = block('@media (min-width: 150rem)')
   const outside = css.replace(spread, '')
@@ -361,7 +364,8 @@ describe('One set of links per layout', () => {
 
   it('lays the footer out around the icon only below the spread', () => {
     const below = block('@media (max-width: 149.99rem)')
-    const rest = css.replace(below, '')
+    const wide = block(WIDE_FOOTER)
+    const rest = css.replace(below, '').replace(wide, '')
     expect(
       value(declarations('.footer', below), 'display')
     ).toBe('grid')
@@ -369,6 +373,33 @@ describe('One set of links per layout', () => {
       value(declarations('.footer', rest), 'display')
     ).toBeUndefined()
     expect(declarations('.footer p', rest)).toBe('')
+    expect(
+      value(declarations('.endIcon', below), 'grid-column')
+    ).toBe('2')
+  })
+
+  it('sets the end icon left of the footer, two footer lines tall, where each sentence fits on one line', () => {
+    const wide = block(WIDE_FOOTER)
+    const twoLines =
+      'calc(var(--footer-size) * var(--footer-leading) * 2)'
+    expect(
+      value(declarations('.footer'), 'font-size')
+    ).toBe('var(--footer-size)')
+    expect(
+      value(declarations('.footer', wide), 'line-height')
+    ).toBe('var(--footer-leading)')
+    expect(
+      value(declarations('.endIcon', wide), 'grid-column')
+    ).toBe('1')
+    expect(
+      value(declarations('.endIcon', wide), 'width')
+    ).toBe(twoLines)
+    expect(
+      value(declarations('.endIcon', wide), 'height')
+    ).toBe(twoLines)
+    expect(
+      value(declarations('.footer p', wide), 'margin')
+    ).toBe('0')
   })
 
   it('shows the page-end icon only outside the spread', () => {
