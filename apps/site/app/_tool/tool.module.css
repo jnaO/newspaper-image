@@ -933,14 +933,23 @@
   }
 
   .folioLinks {
-    --hairline: linear-gradient(var(--rule), var(--rule));
+    position: relative;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     height: 100%;
+  }
+
+  /* The column hairlines, over the entries' hover panels. */
+  .folioLinks::after {
+    --hairline: linear-gradient(var(--rule), var(--rule));
+    content: "";
+    position: absolute;
+    inset: 0;
     background:
       var(--hairline) 25% 0 / 1px 100% no-repeat,
       var(--hairline) 50% 0 / 1px 100% no-repeat,
       var(--hairline) 75% 0 / 1px 100% no-repeat;
+    pointer-events: none;
   }
 
   .folioArt {
@@ -951,38 +960,30 @@
   }
 
   .entry {
-    --logo: 50cqh;
+    --logo: calc(100cqh - 3.75rem);
     position: relative;
-    isolation: isolate;
-    justify-self: start;
     display: flex;
     flex-direction: column;
+    box-sizing: border-box;
     margin: 0;
+    padding: 0.5rem 1rem;
   }
 
-  .entry + .entry {
-    margin-left: 2rem;
-  }
-
-  /* The panel and the link's hit area both cover the entry and 0.75rem/1rem around it. */
-  .entry::before,
+  /* The link's hit area is the whole entry. */
   .entry a::after {
     content: "";
     position: absolute;
-    inset: -0.75rem -1rem;
+    inset: 0;
   }
 
-  .entry::before {
-    z-index: -1;
-  }
-
-  .entry:has(a:hover)::before,
-  .entry:has(a:focus-visible)::before {
+  .entry:has(a:hover),
+  .entry:has(a:focus-visible) {
     background: var(--code-bg);
   }
 
-  .entry:has(a:focus-visible)::before {
+  .entry:has(a:focus-visible) {
     outline: 2px solid var(--ink);
+    outline-offset: -2px;
   }
 
   .entry a,
