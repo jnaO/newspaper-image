@@ -1026,10 +1026,15 @@
     background: var(--code-bg);
   }
 
-  .entry:has(a:focus-visible) {
+  /* The focus outline, above the column hairlines; the entry's background stays under them. */
+  .entry:has(a:focus-visible)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
     z-index: 1;
     outline: 2px solid var(--ink);
     outline-offset: -2px;
+    pointer-events: none;
   }
 
   .entry a,
