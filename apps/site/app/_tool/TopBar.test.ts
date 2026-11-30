@@ -308,9 +308,23 @@ describe('One set of links per layout', () => {
     expect(
       value(declarations('.topBar', spread), 'display')
     ).toBe('none')
+    // --bar is used inside calc(), where a unitless 0 is invalid.
     expect(
       value(declarations('.paper', spread), '--bar')
-    ).toBe('0')
+    ).toMatch(/^0(px|rem)$/)
+  })
+
+  it("sizes page 2's band from the shared row, not from its content", () => {
+    expect(
+      value(
+        declarations('.folioBand', spread),
+        'container-type'
+      )
+    ).toBe('size')
+    expect(
+      value(declarations('.folioBand', spread), 'flex')
+    ).toBe('1')
+    expect(spread).not.toContain('--cut')
   })
 
   it('shows the folio only on the spread', () => {

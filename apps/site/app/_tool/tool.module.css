@@ -881,7 +881,7 @@
 
 @media (min-width: 150rem) {
   .paper {
-    --bar: 0;
+    --bar: 0px;
     --gutter: clamp(2rem, 3vw, 4rem);
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -924,9 +924,11 @@
     display: none;
   }
 
-  /* --cut plus .folioBand's bottom padding is the height of .nameplate, .tagline's margins and two .tagline lines; it follows their sizes. */
+  /* Size containment: the band takes its height from the grid row the masthead sets. */
   .folioBand {
-    --cut: calc(clamp(2rem, 5.6cqi, 7rem) + 3.2875rem);
+    flex: 1;
+    min-height: 0;
+    container-type: size;
     padding-bottom: 1.25rem;
   }
 
@@ -934,7 +936,7 @@
     --hairline: linear-gradient(var(--rule), var(--rule));
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    height: var(--cut);
+    height: 100%;
     background:
       var(--hairline) 25% 0 / 1px 100% no-repeat,
       var(--hairline) 50% 0 / 1px 100% no-repeat,
@@ -944,12 +946,12 @@
   .folioArt {
     display: block;
     justify-self: end;
-    width: var(--cut);
-    height: var(--cut);
+    width: 100cqh;
+    height: 100cqh;
   }
 
   .entry {
-    --logo: calc(var(--cut) * 0.5);
+    --logo: 50cqh;
     position: relative;
     isolation: isolate;
     justify-self: start;
@@ -1012,7 +1014,10 @@
   }
 
   .entry .wordmark {
+    display: flex;
+    align-items: center;
     font-size: calc(var(--logo) * 1.6);
+    line-height: 1;
   }
 
   .entry .mark {
