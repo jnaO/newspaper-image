@@ -359,6 +359,18 @@ describe('One set of links per layout', () => {
     expect(spread).not.toContain('--cut')
   })
 
+  it('lays the footer out around the icon only below the spread', () => {
+    const below = block('@media (max-width: 149.99rem)')
+    const rest = css.replace(below, '')
+    expect(
+      value(declarations('.footer', below), 'display')
+    ).toBe('grid')
+    expect(
+      value(declarations('.footer', rest), 'display')
+    ).toBeUndefined()
+    expect(declarations('.footer p', rest)).toBe('')
+  })
+
   it('shows the page-end icon only outside the spread', () => {
     expect(
       value(declarations('.endIcon', spread), 'display')
