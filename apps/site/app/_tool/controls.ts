@@ -2,7 +2,12 @@ import type { PrintSettings } from 'newspaper-image/core'
 
 type Key = keyof PrintSettings
 
-export type Control = { key: Key; label: string } & (
+// `modes` lists the PrintSettings modes a control applies to; absent means all.
+export type Control = {
+  key: Key
+  label: string
+  modes?: number[]
+} & (
   | {
       kind: 'select'
       options: { label: string; value: number }[]
@@ -60,7 +65,10 @@ export const CONTROLS: Group[] = [
     heading: 'Screen',
     controls: [
       range('cell', 'Screen px', 2, 10, 0.1),
-      range('angle', 'Angle °', 0, 90, 1),
+      {
+        ...range('angle', 'Angle °', 0, 90, 1),
+        modes: [0, 1]
+      },
       range('soft', 'Tone blur', 0, 4, 0.1)
     ]
   },
@@ -114,6 +122,9 @@ export const CONTROLS: Group[] = [
     ]
   }
 ]
+
+export const shownIn = (control: Control, mode: number) =>
+  control.modes?.includes(mode) ?? true
 
 export const allControls = (): Control[] =>
   CONTROLS.flatMap((g) => g.controls)

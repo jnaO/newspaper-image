@@ -8,7 +8,8 @@ import {
   CONTROLS,
   type Control,
   fillPercent,
-  inRange
+  inRange,
+  shownIn
 } from './controls'
 
 const keys = Object.keys(DEFAULT_SETTINGS)
@@ -43,6 +44,27 @@ describe('CONTROLS', () => {
     expect(
       mode?.kind === 'select' && mode.options[2].label
     ).toBe('Light dots')
+  })
+})
+
+describe('shownIn', () => {
+  const angle = allControls().find(
+    (c) => c.key === 'angle'
+  ) as Control
+  const cell = allControls().find(
+    (c) => c.key === 'cell'
+  ) as Control
+
+  it('shows Angle for one ink and CMYK, not Light dots', () => {
+    expect([0, 1, 2].map((m) => shownIn(angle, m))).toEqual(
+      [true, true, false]
+    )
+  })
+
+  it('shows a control without modes in every mode', () => {
+    expect([0, 1, 2].every((m) => shownIn(cell, m))).toBe(
+      true
+    )
   })
 })
 
