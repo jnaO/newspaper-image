@@ -178,10 +178,12 @@ void main() {
       col = mix(col, uInk, plate(p, radians(uAngle), ink.w) * mottle);
     } else {
       vec2 m = vec2(uMisreg);
-      float cc = plate(p + m * vec2(.7, -.3), radians(15.), ink.x) * mottle;
-      float mm = plate(p + m * vec2(-.4, .6), radians(75.), ink.y) * mottle;
-      float yy = plate(p + m * vec2(.2, .5), radians(0.), ink.z) * mottle;
-      float kk = plate(p, radians(45.), ink.w) * mottle;
+      // uAngle sets the K plate; C, M and Y keep their offsets from it.
+      float tilt = radians(uAngle - 45.);
+      float cc = plate(p + m * vec2(.7, -.3), radians(15.) + tilt, ink.x) * mottle;
+      float mm = plate(p + m * vec2(-.4, .6), radians(75.) + tilt, ink.y) * mottle;
+      float yy = plate(p + m * vec2(.2, .5), tilt, ink.z) * mottle;
+      float kk = plate(p, radians(uAngle), ink.w) * mottle;
       col *= mix(vec3(1.), vec3(0., .66, .93), cc);
       col *= mix(vec3(1.), vec3(.92, .08, .55), mm);
       col *= mix(vec3(1.), vec3(1., .93, .05), yy);

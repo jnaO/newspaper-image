@@ -5,7 +5,8 @@ import { PRESETS } from '../presets'
 import {
   CONTROLS,
   type Control,
-  fillPercent
+  fillPercent,
+  shownIn
 } from './controls'
 import styles from './tool.module.css'
 
@@ -227,30 +228,34 @@ export function Panel({
               data-group={group.heading.toLowerCase()}
             >
               <h2>{group.heading}</h2>
-              {group.controls.map((control) => {
-                const value = settings[control.key]
-                return (
-                  <div
-                    key={control.key}
-                    className={`${styles.row} ${control.kind === 'check' ? styles.check : ''}`}
-                  >
-                    <label
-                      htmlFor={`control-${control.key}`}
-                    >
-                      {control.label}
-                      <small>{control.key}</small>
-                    </label>
-                    <Field
-                      control={control}
-                      value={value}
-                      onChange={onChange}
-                    />
-                    {control.kind === 'range' ? (
-                      <output>{String(value)}</output>
-                    ) : null}
-                  </div>
+              {group.controls
+                .filter((control) =>
+                  shownIn(control, settings.mode)
                 )
-              })}
+                .map((control) => {
+                  const value = settings[control.key]
+                  return (
+                    <div
+                      key={control.key}
+                      className={`${styles.row} ${control.kind === 'check' ? styles.check : ''}`}
+                    >
+                      <label
+                        htmlFor={`control-${control.key}`}
+                      >
+                        {control.label}
+                        <small>{control.key}</small>
+                      </label>
+                      <Field
+                        control={control}
+                        value={value}
+                        onChange={onChange}
+                      />
+                      {control.kind === 'range' ? (
+                        <output>{String(value)}</output>
+                      ) : null}
+                    </div>
+                  )
+                })}
               {group.heading === 'Reveal' ? (
                 <PageRange
                   id="control-speed"
